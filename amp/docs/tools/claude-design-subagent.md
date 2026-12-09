@@ -46,7 +46,7 @@ runtime:
   dependencies:
     - "Claude Code 2.1.181 or newer on PATH"
     - "@anthropic-ai/claude-agent-sdk 0.3.207"
-    - "~/.agents/skills/collaborating-with-claude-design/SKILL.md"
+    - "~/.config/agents/skills/collaborating-with-claude-design/SKILL.md"
     - "Claude Code signed in with a Claude subscription"
     - "Claude Design enabled for the account or organization"
     - "Claude Design consent granted with /design consent"
@@ -56,7 +56,7 @@ runtime:
     - "AMP_CLAUDE_DESIGN_SKILL_PATH"
   reads:
     - "workingDirectory"
-    - "~/.agents/skills/collaborating-with-claude-design/SKILL.md"
+    - "~/.config/agents/skills/collaborating-with-claude-design/SKILL.md"
     - "local files named by an approvedDesignSyncUpload input"
     - "Claude Design projects"
     - "Claude Code session state when sessionId is supplied"
@@ -167,9 +167,9 @@ A call is complete when Amp has recorded the audit path and session ID. For proj
 
 ## Behavior
 
-The tool reads `~/.agents/skills/collaborating-with-claude-design/SKILL.md` and injects it into every child prompt. `AMP_CLAUDE_DESIGN_SKILL_PATH` overrides this path for isolated tests or non-standard projections. The tool fails before starting Claude when the selected skill is missing or unreadable.
+The tool reads `~/.config/agents/skills/collaborating-with-claude-design/SKILL.md` and injects it into every child prompt. `AMP_CLAUDE_DESIGN_SKILL_PATH` overrides this path for isolated tests or non-standard projections. The tool fails before starting Claude when the selected skill is missing or unreadable.
 
-Amp hashes the raw bytes of the projected skill it loaded immediately before each call. Amp passes the lowercase digest as `skillSha256`. The standard projected path is `~/.agents/skills/collaborating-with-claude-design/SKILL.md`; a non-standard skill loader can report another path. The tool compares Amp's digest with the raw bytes it reads. A mismatch fails before Claude starts.
+Amp hashes the raw bytes of the projected skill it loaded immediately before each call. Amp passes the lowercase digest as `skillSha256`. The standard projected path is `~/.config/agents/skills/collaborating-with-claude-design/SKILL.md`; a non-standard skill loader can report another path. The tool compares Amp's digest with the raw bytes it reads. A mismatch fails before Claude starts.
 
 The prompt limits Claude to the cloud-operation part of the shared workflow. Amp retains briefing, browser review, iteration control and handoff ownership.
 

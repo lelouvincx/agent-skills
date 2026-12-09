@@ -107,7 +107,7 @@ const AUDIT_DIR = process.env.AMP_CLAUDE_CODE_SUBAGENT_AUDIT_DIR ?? join(homedir
 const TOKEN_USAGE_LOG_PATH = process.env.AMP_AGENT_TOKEN_USAGE_LOG ?? join(homedir(), '.config', 'amp', 'logs', 'agent-token-usage.jsonl')
 const SUBAGENT_ENV_FILE = process.env.AMP_CLAUDE_CODE_SUBAGENT_ENV_FILE
 const DESIGN_SKILL_NAME = 'collaborating-with-claude-design'
-const DESIGN_SKILL_PATH = process.env.AMP_CLAUDE_DESIGN_SKILL_PATH ?? join(homedir(), '.agents', 'skills', DESIGN_SKILL_NAME, 'SKILL.md')
+const DESIGN_SKILL_PATH = process.env.AMP_CLAUDE_DESIGN_SKILL_PATH ?? join(homedir(), '.config', 'agents', 'skills', DESIGN_SKILL_NAME, 'SKILL.md')
 
 const BUILTIN_ALLOWED_TOOLS = ['Read', 'Grep', 'Glob']
 const BUILTIN_DENIED_TOOLS = ['Bash', 'Edit', 'Write', 'NotebookEdit']

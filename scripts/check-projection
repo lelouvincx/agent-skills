@@ -25,6 +25,8 @@ mkdir -p "$tmp_home/.local/share/amp-cliproxy/auth"
 printf '%s\n' 'pre-existing-api-key' > "$tmp_home/.local/share/amp-cliproxy/api-key.txt"
 printf '%s\n' 'pre-existing-config' > "$tmp_home/.local/share/amp-cliproxy/config.yaml"
 printf '%s\n' 'pre-existing-auth' > "$tmp_home/.local/share/amp-cliproxy/auth/claude-existing.json"
+mkdir -p "$tmp_home/.agents/skills/user-owned"
+ln -s "$REPO_DIR/skills/clear-writing/" "$tmp_home/.agents/skills/clear-writing"
 mkdir -p "$tmp_home/.local/bin"
 ln -s "$REPO_DIR/bin/definitely-retired" "$tmp_home/.local/bin/owned-broken-link"
 ln -s /tmp/foreign-target "$tmp_home/.local/bin/foreign-broken-link"
@@ -212,13 +214,23 @@ fi
 
 for skill in "$REPO_DIR"/skills/*/; do
 	name="$(basename "$skill")"
-	for target in ".agents/skills/$name" ".claude/skills/$name"; do
+	for target in ".config/agents/skills/$name" ".claude/skills/$name"; do
 		if [ ! -L "$tmp_home/$target" ] || [ "$(readlink "$tmp_home/$target")" != "$skill" ]; then
 			echo "error: projection did not link $target to $skill" >&2
 			exit 1
 		fi
 	done
 done
+
+if [ -e "$tmp_home/.agents/skills/clear-writing" ] || [ -L "$tmp_home/.agents/skills/clear-writing" ]; then
+	echo "error: projection kept a legacy ~/.agents/skills link" >&2
+	exit 1
+fi
+
+if [ ! -d "$tmp_home/.agents/skills/user-owned" ]; then
+	echo "error: projection removed a user-owned ~/.agents/skills entry" >&2
+	exit 1
+fi
 
 resolver="$tmp_home/.local/bin/project-resolve"
 if [ ! -L "$resolver" ] || [ "$(readlink "$resolver")" != "$REPO_DIR/bin/project-resolve" ] || [ ! -x "$resolver" ]; then
