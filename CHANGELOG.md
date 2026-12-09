@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Remove the deprecated amp.permissions and amp.dangerouslyAllowAll settings, which only allowed every tool and now match Amp's default. [#355](https://github.com/lelouvincx/agent-skills/pull/355)
 - Remove Entire checkpoints: drop the Amp plugin, tracked settings and orb setup that installed Entire, and remove lelouvincx/agent-checkpoints from the bot allowlist. [#354](https://github.com/lelouvincx/agent-skills/pull/354)
 - Add a plain-wording check to the clear-writing skill: restate each paragraph's claim in plain words, and if nothing concrete is left, the draft needs a point. [#353](https://github.com/lelouvincx/agent-skills/pull/353)
 - Document the Cloudflare Access service-token setup and /v1/-only ingress for the local CLIProxyAPI tunnel, and pin the proxy image to v8.1.18 after confirming the selector's management routes are unchanged. [#352](https://github.com/lelouvincx/agent-skills/pull/352)
