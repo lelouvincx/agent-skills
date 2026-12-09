@@ -64,7 +64,6 @@ class AgentSecretPolicyValidationTests(unittest.TestCase):
         self.assertEqual(
             [
                 "lelouvincx-bot/smartclass",
-                "lelouvincx/agent-checkpoints",
                 "lelouvincx/agent-skills",
                 "lelouvincx/dotfiles",
                 "lelouvincx/duty-support",
