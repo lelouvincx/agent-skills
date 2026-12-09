@@ -20,8 +20,8 @@ cd agent-skills
 | Source | Destination | Used by |
 | --- | --- | --- |
 | `amp/` runtime files | `~/.config/amp` | Amp |
-| `skills/*` | `~/.agents/skills` | Amp, Cursor and other Agent Skills clients |
-| `skills/*` | `~/.claude/skills` | Claude Code CLI and Claude Desktop local Code sessions |
+| `skills/*` | `~/.config/agents/skills` | Amp and pi |
+| `skills/*` | `~/.claude/skills` | Claude Code CLI, Claude Desktop local Code sessions and Cursor |
 | `bin/*` | `~/.local/bin` | your shell, when `~/.local/bin` is on `PATH` |
 | `amp/AGENTS.md` | `~/.cursor/rules/agent-skills.mdc` | Cursor |
 
@@ -37,7 +37,7 @@ Claude Desktop Cowork and cloud sessions do not read local skills. They use skil
 
 ## Cursor
 
-Cursor reads the shared skills in `~/.agents/skills` directly, so it needs no separate copies.
+Cursor reads the shared skills in `~/.claude/skills` directly, so it needs no separate copies. Sync removes the links that earlier versions made in `~/.agents/skills` and leaves other entries there alone.
 
 Sync also generates an always-applied rule at `~/.cursor/rules/agent-skills.mdc` from `amp/AGENTS.md`, with a short Cursor compatibility note. To change it, edit `amp/AGENTS.md` and run `./sync-skills.sh`. Sync leaves your other Cursor rules alone.
 
