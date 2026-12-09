@@ -1,6 +1,6 @@
 services:
   cli-proxy-api:
-    image: eceasy/cli-proxy-api:latest
+    image: eceasy/cli-proxy-api:v8.1.18
     container_name: amp-cliproxyapi
     restart: unless-stopped
     ports:
