@@ -68,7 +68,7 @@ safety:
   risks:
     - "When manually activated, routed model calls use the local Claude account behind CLIProxyAPI."
     - "A temporary trycloudflare URL is not durable and breaks when cloudflared exits."
-    - "A named public tunnel exposes the proxy endpoint and relies on the local API key for access."
+    - "A named public tunnel exposes the proxy endpoint. Without a Cloudflare Access service-token policy and a /v1/ ingress path rule, the local API key is the only protection."
 related: []
 tags:
   - "command"
@@ -158,8 +158,8 @@ The helper files document these manual actions:
 
 1. Start CLIProxyAPI with Docker Compose.
 2. Run Claude OAuth with `--claude-login` and the projected `auth/` directory.
-3. Expose `127.0.0.1:8317` through Cloudflare Tunnel or another HTTPS endpoint.
-4. Add or edit the Amp custom-url provider with `--api-format anthropic-messages`.
+3. Expose `127.0.0.1:8317` through Cloudflare Tunnel or another HTTPS endpoint. Route only `^/v1/` paths to the proxy and protect the hostname with a Cloudflare Access application whose only policy is Service Auth for one service token.
+4. Add or edit the Amp custom-url provider with `--api-format anthropic-messages`, and send the service token's `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers, with the secret marked as a secret header.
 5. Run `amp config model-providers test` and `check-access` for each mapped model.
 
 ## Permissions and side effects
@@ -200,7 +200,7 @@ curl -sS -H "Authorization: Bearer $api_key" \
 
 - No runtime directory: run `./sync-skills.sh` from the repository root.
 - Docker container starts but host port fails: confirm `config.yaml` has `host: ""`, not `127.0.0.1`.
-- Amp provider test fails from a public URL: confirm the tunnel can reach `http://127.0.0.1:8317/v1/models` and the API key file matches the provider.
+- Amp provider test fails from a public URL: confirm the tunnel can reach `http://127.0.0.1:8317/v1/models` and the API key file matches the provider. A Cloudflare 403 page means the Access service-token headers are missing or the token expired; renew it before its one-year expiry.
 - Claude models are missing: rerun Claude OAuth and check that `auth/` contains a Claude auth JSON file without printing its contents.
 - Temporary URL stopped working: start a new quick tunnel or configure a named Cloudflare tunnel and update the Amp custom-url base URL.
 

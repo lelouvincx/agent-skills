@@ -37,7 +37,7 @@ Open the printed Claude OAuth URL in a local browser. If the browser reaches `lo
 ## Company and personal account selection
 
 `amp-claude-selector` follows the ChatGPT selector's macOS LaunchAgent pattern.
-It targets the CLIProxyAPI v7 Management API, verified against v7.3.15. Review compatibility before upgrading to v8.
+It targets the CLIProxyAPI `/v0/management` API, verified against v8.1.18. `docker-compose.yml` pins that image tag. Before changing the tag, check that the selector's routes (`auth-files`, `auth-files/refresh`, `auth-files/status`, `usage-queue` and `api-call`) and their response shapes are unchanged. The `/v8/management` routes return different shapes and are not used.
 
 Defaults: company preferred, personal fallback, weekly quota at 40% remaining, checked every hour.
 At or below 40% remaining on the company account, the selector chooses personal regardless of personal's remaining quota.
@@ -275,6 +275,17 @@ curl -sS -X POST http://127.0.0.1:8317/v1/messages \
 ## Amp custom-url mapping
 
 Use a public HTTPS URL that forwards to `http://127.0.0.1:8317`.
+For a named Cloudflare tunnel, add `path: ^/v1/` to the hostname's ingress rule so other proxy pages return 404.
+Then protect the hostname with a Cloudflare Access application whose only policy is Service Auth for one service token.
+Send that token from Amp as headers, keeping the secret encrypted:
+
+```bash
+amp config model-providers edit-router <provider-id> \
+  --headers '[["CF-Access-Client-Id","<client-id>"],["CF-Access-Client-Secret","<client-secret>"]]' \
+  --secret-headers CF-Access-Client-Secret
+```
+
+Service tokens expire after one year by default. Renew the token before then, or Amp requests fail with a Cloudflare 403.
 
 ```bash
 amp config model-providers add-router custom-url \
