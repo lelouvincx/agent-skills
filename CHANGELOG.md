@@ -10,6 +10,7 @@ and this project does not currently use versioned releases.
 ### Changed
 
 - Skip unavailable remote companion files with a warning instead of aborting orb setup, and drop teach's deleted GLOSSARY-FORMAT.md. [#358](https://github.com/lelouvincx/agent-skills/pull/358)
+- Project skills into ~/.config/agents/skills, Amp's first default user skill folder, and remove the repository's legacy links from ~/.agents/skills while keeping other entries. [#357](https://github.com/lelouvincx/agent-skills/pull/357)
 - Adopt Jane Street's socratic-tutor skill, pinned to upstream commit 45a7e47, for Socratic tutoring with a diagnostic, a 0-5 skill map, spaced review and a final assessment. [#356](https://github.com/lelouvincx/agent-skills/pull/356)
 - Remove the deprecated amp.permissions and amp.dangerouslyAllowAll settings, which only allowed every tool and now match Amp's default. [#355](https://github.com/lelouvincx/agent-skills/pull/355)
 - Remove Entire checkpoints: drop the Amp plugin, tracked settings and orb setup that installed Entire, and remove lelouvincx/agent-checkpoints from the bot allowlist. [#354](https://github.com/lelouvincx/agent-skills/pull/354)

@@ -35,7 +35,7 @@ Complete this step when every style claim is classified, every exact value cites
 
 Before the operation, classify Claude subscription login, Design consent, and browser access separately as `ready`, `blocked`, or `unknown`. Resolve a known blocker through its matching recovery branch. Do not treat one ready state as evidence for another.
 
-Resolve this loaded skill's projected file. Use the path reported by the skill loader when available; otherwise use `~/.agents/skills/collaborating-with-claude-design/SKILL.md`. Hash its raw bytes immediately before every `claude_design_subagent` call. Pass the lowercase digest as `skillSha256`.
+Resolve this loaded skill's projected file. Use the path reported by the skill loader when available; otherwise use `~/.config/agents/skills/collaborating-with-claude-design/SKILL.md`. Hash its raw bytes immediately before every `claude_design_subagent` call. Pass the lowercase digest as `skillSha256`.
 
 Call `claude_design_subagent` only after the user explicitly requests Claude Design. Give it the design contract and relevant local read scope. Keep an inspection request read-only. For creation or refinement, apply exactly one user-authorized bounded mutation.
 

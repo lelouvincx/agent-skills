@@ -20,7 +20,7 @@ cd agent-skills
 This installs:
 
 - Amp runtime files into `~/.config/amp`
-- skills into `~/.agents/skills` and `~/.claude/skills`
+- skills into `~/.config/agents/skills` and `~/.claude/skills`
 - helper scripts from `bin/` into `~/.local/bin`
 
 After you edit anything here, run `./sync-skills.sh` again. Never edit the installed copies directly.
@@ -45,8 +45,9 @@ After you edit anything here, run `./sync-skills.sh` again. Never edit the insta
                            │ ./sync-skills.sh
                            ▼
 ╭─────────────────────────────────────────────────────────╮
-│ ~/.config/amp, ~/.agents/skills, ~/.claude/skills,      │
-│ ~/.local/bin   (used by future agent sessions)          │
+│ ~/.config/amp, ~/.config/agents/skills,                 │
+│ ~/.claude/skills, ~/.local/bin                          │
+│ (used by future agent sessions)                         │
 ╰─────────────────────────────────────────────────────────╯
 ```
 
