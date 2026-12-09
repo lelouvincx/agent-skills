@@ -151,10 +151,7 @@ skills/media-use/*
 
 # Amp runtime/source mirror: keep only intentional source artifacts under amp/.
 # Do not commit local runtime state, logs, MCP configs, or write metadata.
-.amp/*
-!.amp/plugins/
-.amp/plugins/*
-!.amp/plugins/entire.ts
+.amp/
 amp/logs/
 amp/mcp/
 amp/context-profiles.json

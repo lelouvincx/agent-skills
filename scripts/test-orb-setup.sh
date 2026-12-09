@@ -13,7 +13,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export MARKER="$scratch/marker"
 
 # Exercise real pulls, but never install packages or project into the live HOME.
-for tool in uv uvx op rsync entire entire-agent-amp; do
+for tool in uv uvx op rsync; do
 	printf '#!/usr/bin/env bash\nexit 0\n' > "$HOME/.local/bin/$tool"
 	chmod +x "$HOME/.local/bin/$tool"
 done
