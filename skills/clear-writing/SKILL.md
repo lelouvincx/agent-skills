@@ -184,6 +184,7 @@ Check the output against the chosen mode:
 
 - Is the answer, recommendation or user need first?
 - Can the intended reader understand every sentence the first time?
+- Restate each paragraph's claim in plain words. If nothing concrete is left, the draft needs a point, not better wording.
 - Is each sentence active, short and one idea where that helps clarity?
 - Did you preserve technical facts, limitations, names, labels, code and links?
 - Did you remove jargon, duplication, vague abstractions and marketing language?
