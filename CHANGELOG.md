@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Add a plain-wording check to the clear-writing skill: restate each paragraph's claim in plain words, and if nothing concrete is left, the draft needs a point. [#353](https://github.com/lelouvincx/agent-skills/pull/353)
 - Document the Cloudflare Access service-token setup and /v1/-only ingress for the local CLIProxyAPI tunnel, and pin the proxy image to v8.1.18 after confirming the selector's management routes are unchanged. [#352](https://github.com/lelouvincx/agent-skills/pull/352)
 - Remove the agent-browser policy wrapper, pinned stock install, migration code and their tests and CI job, so the Mac uses stock agent-browser from mise; withdraw RFC-0013. [#351](https://github.com/lelouvincx/agent-skills/pull/351)
 - Add the HyperFrames core skills (hyperframes, hyperframes-cli, hyperframes-registry, media-use) as pinned remote archive skills. [#350](https://github.com/lelouvincx/agent-skills/pull/350)
