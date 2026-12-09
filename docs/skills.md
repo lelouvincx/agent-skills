@@ -33,6 +33,7 @@ The source column says where a skill comes from:
 | [prototype](../skills/prototype/SKILL.md) | Remote | build throwaway logic or UI prototypes to test a design |
 | [tdd](../skills/tdd/SKILL.md) | Remote | work test-first |
 | [teach](../skills/teach/SKILL.md) | Remote | teach a skill or concept in a workspace |
+| [socratic-tutor](../skills/socratic-tutor/SKILL.md) | Remote | drill a topic to mastery through Socratic questions and a tracked skill map |
 
 ## Agent workflow and delivery
 
