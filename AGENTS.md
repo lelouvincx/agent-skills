@@ -16,6 +16,7 @@
 
 - This repository is the source of truth. Never edit its projection under `~/.config/amp` in place.
 - To change globally projected agent instructions, edit `amp/AGENTS.md`.
+- When applying changes to `amp/AGENTS.md`, also update Amp's account-level `global_agent_guidance` setting to match the file. `./sync-skills.sh` updates local projections only; use `manage_amp` for the account setting.
 - After changing projected artifacts, run `./sync-skills.sh`. Use `./sync-skills.sh --remote` only when remote payloads must be fetched.
 - Verify projection without writing to live runtime paths:
 
@@ -28,6 +29,7 @@
 ## Project registry
 
 - `projects.yaml` is the registry source of truth. Regenerate `PROJECTS.md` with `project-resolve --generate-md > PROJECTS.md`.
+- When adding or updating a project in `projects.yaml`, create its Amp project if none exists: run `amp projects create <github>` when `github` is non-null, or `amp projects create --amp-hosted --name <project-key>` when `github` is null.
 - When curating registry entries, inspect `zoxide query --list --score`; keep durable, specific roots and omit generated directories and generic workspace parents.
 - Before changing registry schema or resolver behavior, read `bin/AGENTS.md`.
 
