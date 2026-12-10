@@ -53,12 +53,6 @@ MCP launchers use the existing `local_cli` artifact contract. Their documents al
 - [Register Thread Event Recipient](./register-thread-event-recipient.md)
 - [Transfer PR Thread Owner](./transfer-pr-thread-owner.md)
 
-### Agent modes
-
-- [Claude Fable 5.1](./claude-fable-5-1.md)
-- [Claude Opus 4.7](./claude-opus-4-7.md)
-- [Claude Opus 5.5](./claude-opus-5-5.md)
-
 ### Commands
 
 - [Local Claude CLIProxyAPI Runtime](./local-claude-cliproxy.md)

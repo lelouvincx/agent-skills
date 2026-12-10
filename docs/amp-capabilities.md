@@ -21,16 +21,6 @@ These are the local Amp plugins, CLIs, modes and MCP launchers this repository p
 
 The [MCP source index](../amp/mcp-servers/README.md) maps each local MCP implementation to the capability that owns it.
 
-## Agent modes
-
-Pick these in the mode picker:
-
-| Capability | Use it to |
-| --- | --- |
-| [Claude Fable 5.1](../amp/docs/tools/claude-fable-5-1.md) | run Amp high mode on Claude Fable 5.1 |
-| [Claude Opus 4.7](../amp/docs/tools/claude-opus-4-7.md) | run Amp high mode on Claude Opus 4.7 |
-| [Claude Opus 5.5](../amp/docs/tools/claude-opus-5-5.md) | run Amp high mode on Claude Opus 5.5 |
-
 ## Command palette
 
 | Capability | Use it to |
