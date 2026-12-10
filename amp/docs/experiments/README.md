@@ -14,7 +14,7 @@ This folder records time-boxed trials of agent behaviour changes: the question, 
 
 | Code | Experiment | Status | Review date |
 | --- | --- | --- | --- |
-| `EXPERIMENT-0001` | [Balance Chinh's decisions and agent decisions](./experiment-0001-decision-balance.md) | Running | 16 October 2026 |
+| `EXPERIMENT-0001` | [Balance Chinh's decisions and agent decisions](./experiment-0001-decision-balance.md) | Concluded | 16 October 2026 |
 
 ## Maintenance files
 
