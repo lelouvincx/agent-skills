@@ -11,6 +11,11 @@ fi
 tmp_home="$(mktemp -d)"
 trap 'rm -rf "$tmp_home"' EXIT
 
+# Keep mise on the real home: under the temporary HOME, mise shims would treat the
+# real global config as an untrusted project config and lose installed tools.
+export MISE_CONFIG_DIR="${MISE_CONFIG_DIR:-$HOME/.config/mise}"
+export MISE_DATA_DIR="${MISE_DATA_DIR:-$HOME/.local/share/mise}"
+
 mkdir -p "$tmp_home/.config/amp/github-thread-events/policies"
 touch "$tmp_home/.config/amp/github-thread-events/policies/stale.json"
 mkdir -p "$tmp_home/.config/amp/agent-secrets"
