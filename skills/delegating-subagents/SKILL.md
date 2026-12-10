@@ -1,40 +1,14 @@
 ---
 name: delegating-subagents
-description: "Routes delegated work and verifies its outcome. Use before delegation or expert consultation, for /subagent, |subagent, btw or |btw requests, or when asked from another project to ship agent-skills changes."
+description: "Applies Chinh's delegation shortcuts and specialist preferences. Use before delegation or expert consultation, or for /subagent, |subagent, btw or |btw requests."
 ---
 
 # Delegating subagents
 
-Choose the smallest mechanism that fits the work. Keep synthesis, integration and final verification in the parent.
+Apply these personal routing preferences within the live agent instructions and tool contracts. Use those contracts for general delegation, environment selection, change transfer, completion and verification.
 
-## Route the request
-
-Honor explicit triggers first:
-
-| Request | Route |
-| --- | --- |
-| Ship `agent-skills` changes from another project | Create an `agent-skills` orb |
-| “Spawn a subagent”, `/subagent` or `\|subagent` | `create_thread`; use the remaining request as the brief |
-| “Ask an agent”, “use a subagent” or “run this in parallel” | `Task` for bounded current-turn work |
-| `btw` or `\|btw` | Delegate the side question without displacing the parent task; `Task` unless cross-turn reporting or follow-up needs `create_thread` |
-| Claude, Claude Code, Claude Design, Pi or pi.dev | Use only the matching named specialist; read [its boundary](../../amp/docs/tools/delegating-subagents.md#use-named-specialists-only-when-requested) first |
-
-Prefer `|subagent` in prompts because `/` is reserved for the command palette. Generic agent wording does not select a named specialist or a model. Use Ultra only when explicitly requested; read the [review constraints](../../amp/docs/tools/delegating-subagents.md#behavior) first.
-
-Otherwise route by the work:
-
-1. Keep simple reads, exact searches, localized edits, overlapping work and unresolved product decisions in the parent.
-2. Use `finder` for local code discovery and `librarian` for external repository understanding.
-3. Use `oracle` only when direct investigation leaves one specific, unresolved high-impact judgment.
-4. Use `Task` for independent concurrent work or a bounded unit whose intermediate detail would crowd the parent context.
-5. Use `create_thread` when work needs its own addressable thread, cross-turn reporting or later follow-up.
-
-Before creating or managing a child thread, read the [native-thread contract](../../amp/docs/tools/delegating-subagents.md#use-create_thread-for-addressable-work). Follow its placement, change-transfer and completion rules.
-
-## Brief and verify
-
-1. Define the outcome, why it matters, bounded scope and starting evidence. Include constraints, non-goals, checkable success criteria and validation to run. Parallel write targets must be disjoint and independent of each other's uncommitted changes.
-2. Require either a done report with evidence or a blocked report naming the smallest missing input. Tell the child to surface uncertainty; ask the human when only they can provide the answer.
-3. Inspect the returned evidence or diff against every success criterion. Integrate the result and run combined validation. Resolve gaps directly or with a focused follow-up before reporting completion to the user.
-
-A subagent that needs a browser uses its own agent-browser `--session` name; work in a logged-in profile stays with the parent.
+- Create or spawn a “thread”: use `create_thread`.
+- “Subagent”, including “spawn a subagent”, `/subagent` or `|subagent`: use `Task`. Remove shortcut triggers from the brief.
+- “Ask an agent” or “run this in parallel”: use `Task` for bounded work unless the request also explicitly selects a separate thread or a named specialist.
+- `btw` or `|btw`: delegate the side question through `Task` without displacing the parent task; remove the trigger from the brief. Use a separate thread only when the request or live tool contract calls for one.
+- Claude or Claude Code: use `claude_code_subagent`. Claude Design: use `claude_design_subagent`. Pi, pi.dev or Pi Coding Agent: use `pi_code_subagent`. Follow the selected integration's current tool description for capabilities and permissions; generic agent wording selects none of these, and one named specialist must not substitute for another.
