@@ -181,11 +181,12 @@ sync_companion_files() {
 		file_dir="$(dirname "$file_dest")"
 		mkdir -p "$file_dir"
 		echo -n "  ↳ $file_path: "
+		# A missing companion file degrades one skill; it must not abort setup.
 		if curl -fsSL "$file_url" -o "$file_dest" 2>/dev/null; then
 			echo "✓"
 		else
-			echo "✗ failed"
-			return 1
+			echo "✗ failed, skipping"
+			echo "warning: could not fetch $file_url" >&2
 		fi
 	done
 }

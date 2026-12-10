@@ -96,7 +96,6 @@ skills:
     url: https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/teach/SKILL.md
     enabled: true
     files:
-      - GLOSSARY-FORMAT.md
       - LEARNING-RECORD-FORMAT.md
       - MISSION-FORMAT.md
       - RESOURCES-FORMAT.md
