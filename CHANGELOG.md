@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Remove the Claude Fable 5.1, Claude Opus 4.7 and Claude Opus 5.5 agent-mode plugins, which Amp now provides by default, and keep mise on the real home in projection checks so scripts/check-projection passes on machines that use mise. [#360](https://github.com/lelouvincx/agent-skills/pull/360)
 - Simplify delegation guidance: route subagents to Task and threads to create_thread, defer tool mechanics to native contracts, and move cross-project shipping into the shipping skill. [#359](https://github.com/lelouvincx/agent-skills/pull/359)
 - Skip unavailable remote companion files with a warning instead of aborting orb setup, and drop teach's deleted GLOSSARY-FORMAT.md. [#358](https://github.com/lelouvincx/agent-skills/pull/358)
 - Project skills into ~/.config/agents/skills, Amp's first default user skill folder, and remove the repository's legacy links from ~/.agents/skills while keeping other entries. [#357](https://github.com/lelouvincx/agent-skills/pull/357)
