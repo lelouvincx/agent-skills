@@ -74,6 +74,8 @@ An explicit restriction such as no merge or no deployment narrows that outcome a
 
 ## Behavior
 
+When asked from another project to ship `agent-skills` changes, resolve `agent-skills` through the project registry and create an orb for that project. Follow the live tool contract for transferring required local changes; the destination thread follows this shipping procedure and the repository's release instructions.
+
 1. Bind the requested work to the repository, base branch and exact diff.
 2. Verify bot authorization and access before publishing. Stop on publisher failures rather than rebuilding credential commands.
 3. Validate and publish only approved paths, following the repository's PR template and changelog policy.

@@ -10,6 +10,8 @@ Read `agent-bot-pr help` for its current interface. Stop if the approved publish
 
 ## Establish scope
 
+When asked from another project to ship `agent-skills` changes, resolve `agent-skills` through the project registry and create an orb for that project. Follow the live tool contract for transferring required local changes; the destination thread follows this skill and the repository's release instructions.
+
 1. Read applicable `AGENTS.md`, release instructions and the PR template. Confirm the user's authorization and restrictions. A request to open a PR alone does not authorize merging; explicit no-merge or no-deploy instructions take precedence.
 2. Identify the repository, current branch, intended base and exact requested changes. Follow the repository's actual default branch when no override is configured, rather than assuming `main`.
 3. Inspect staged, unstaged and untracked work and local commits. Preserve unrelated changes. Use the current checkout unless the user requested a worktree. Commit only an explicit path list belonging to this task. When a file mixes requested and unrelated changes, stage only the requested hunks and use `agent-bot-pr commit --staged` with the same path allowlist.
