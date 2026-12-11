@@ -1,6 +1,6 @@
 ---
 name: preparing-work-repositories-for-orbs
-description: "Prepares private work repositories for Amp orbs, including GitHub-access failures, mapped projects, and Amp-hosted launchers. Use when making a work or Holistics repository orb-native, registering it for remote development, or adapting the anfra-demo-data or anfra-landing workaround."
+description: "Prepares private work repositories for Amp orbs, including GitHub-access failures, mapped projects, and Amp-hosted launchers. Use when making a work or Holistics repository orb-native, registering it or creating its Amp project, giving its orbs Chinh's skills and plugins without committing Amp files, or adapting the anfra-demo-data or anfra-landing workaround."
 ---
 
 # Prepare work repositories for orbs
@@ -43,7 +43,9 @@ Complete when the chosen route has a real activation result, or a precise blocke
 
 ## 3. Implement a repeatable environment
 
-Follow `orb-setup` for the user's chosen repository-file or project-settings approach. Store setup outside the work repository when requested. Read settings back after saving them.
+Follow the project-settings path of `orb-setup`. Commit no `.agents/` or other Amp files to the work repository: Amp is Chinh's personal agent, and his colleagues do not use it.
+
+Give every Amp project that maps the work repository Chinh's agent-skills runtime (skills, local plugins and `bin/` CLIs) through its stored pre-setup script. The last part of that script is the current `.agents/pre-setup` from agent-skills, copied byte for byte. It ends with `exec`, so put the project's own steps, such as a hosted launcher's clone, before it, and end them in the launcher root. A project with no own steps stores the file alone. Save it with `manage_amp` (topic `projects`, operation `update`, `pre_setup_script`); workspace projects such as `holistics/*` ask Chinh to confirm a dialog. Read the stored script back and check that it ends with the current `.agents/pre-setup`. Each project keeps its own copy, so a change to `.agents/pre-setup` means reapplying it to every work project.
 
 For a hosted launcher:
 
@@ -62,7 +64,7 @@ Complete when the saved implementation passes syntax checks and repeated runs, a
 
 In a fresh orb, inspect these before manually repairing anything:
 
-1. Primary origin, source-checkout presence, generated guidance, and tool versions.
+1. Primary origin, source-checkout presence, generated guidance, and tool versions. Check that the setup log shows the `[agent-skills]` steps and that `amp skills list` shows skills from `~/.config/agents/skills`.
 2. Setup log contents and timestamps at `~/.cache/amp/logs/setup.log`; inspect resume logs when relevant.
 3. Whether the configured hooks actually ran. An empty log and absent setup effects are not automatic-setup success. Do not invent a platform diagnosis from missing evidence.
 
@@ -87,7 +89,7 @@ Treat that command as an explicit manual workaround, not an automatic lifecycle 
 
 ## 5. Register and report delivery
 
-When registry registration is in scope, update canonical `projects.yaml`, regenerate `PROJECTS.md`, and run the registry/resolver checks. Preserve the canonical GitHub mapping even when the Amp project is a hosted launcher; state the actual orb source path separately.
+Registering a work project covers both its registry entry and its Amp project. Create the Amp project if none exists, store the pre-setup script from step 3, update canonical `projects.yaml`, regenerate `PROJECTS.md`, and run the registry/resolver checks. Preserve the canonical GitHub mapping even when the Amp project is a hosted launcher; state the actual orb source path separately.
 
 Report the project link, access route, working directory, automatic versus manual startup result, repeat timings, build/test/HTTP results, and remaining blockers. State whether source or registry edits are local, committed, pushed, or deployed. Identify retained test projects and which service is left running.
 

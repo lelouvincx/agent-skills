@@ -60,4 +60,5 @@ This section is Chinh's standing request to ask decision questions with `ask_use
 ## Project registry
 
 - Bootstrap new personal projects from `https://github.com/lelouvincx/template` and follow the generated repository's `AGENTS.md` for setup and Amp configuration. Migrate existing projects only when requested.
+- When creating or registering an Amp project for a Holistics work repository, load `preparing-work-repositories-for-orbs` and store the agent-skills pre-setup script in the project settings. Commit no Amp files to work repositories.
 - Load `resolving-projects` to resolve spoken project names to local paths and repositories.
