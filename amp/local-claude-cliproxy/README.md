@@ -40,9 +40,11 @@ Open the printed Claude OAuth URL in a local browser. If the browser reaches `lo
 It targets the CLIProxyAPI `/v0/management` API, verified against v8.1.18. `docker-compose.yml` pins that image tag. Before changing the tag, check that the selector's routes (`auth-files`, `auth-files/refresh`, `auth-files/status`, `usage-queue` and `api-call`) and their response shapes are unchanged. The `/v8/management` routes return different shapes and are not used.
 
 Defaults: company preferred, personal fallback, weekly quota at 40% remaining, checked every hour.
-At or below 40% remaining on the company account, the selector chooses personal regardless of personal's remaining quota.
-The threshold applies only to the company account.
+Five-hour exhaustion overrides the threshold: if only one account has five-hour quota left, the selector chooses that account.
+When both accounts have five-hour quota, the threshold applies only to the company account.
+At or below 40% weekly remaining on the company account, the selector chooses personal regardless of personal's weekly quota.
 The selector switches back when the preferred account recovers above the threshold.
+If both five-hour quotas are exhausted or quota is unknown, the selector leaves both systems unchanged and reports failure.
 
 ### Set up management access
 
@@ -125,6 +127,8 @@ Exactly two file-backed Claude credentials are supported. Unexpected additional 
 # Each option can be changed independently. Threshold means percentage remaining.
 amp-claude-selector configure --window weekly --threshold 40 --interval 3600
 amp-claude-selector configure --window either --threshold 5 --interval 300
+# Check five-hour exhaustion every five minutes without changing the threshold policy.
+amp-claude-selector configure --interval 300
 
 amp-claude-selector pause
 amp-claude-selector use company
@@ -134,9 +138,10 @@ amp-claude-selector uninstall
 ```
 
 Window choices are `weekly`, `five-hour`, and `either`. `either` requires both company windows to be above the threshold to select company.
-A weekly-only policy deliberately ignores five-hour exhaustion and model-specific limits.
+A weekly-only threshold still checks five-hour exhaustion, but does not apply the threshold to that window.
+Failover happens on the next successful scheduled check, not during an inference request. Model-specific limits are not checked.
 Unknown quota leaves the selection unchanged.
-Manual selection requires paused automation so the next hourly check cannot undo it.
+Manual selection requires paused automation so the next scheduled check cannot undo it.
 Pause and uninstall do not change credential eligibility. Resume reevaluates the policy.
 
 ### Keep native Amp Claude accounts in sync
@@ -174,7 +179,7 @@ It formats intervals as hours, minutes or seconds and shows last/next check time
 Account labels are `company (<credential-name>)` and `personal (<credential-name>)`.
 Quota and selection values come from the last check; status does not resolve secrets or query Claude.
 Use `accounts` to inspect current credential eligibility.
-For `either`, each remaining-quota line includes both five-hour and weekly values.
+For `weekly` and `either`, each remaining-quota line includes both five-hour and weekly values.
 
 Switching disables the old account before enabling the new account. If enabling fails, there may be no eligible account.
 The selector reports the failure instead of silently restoring another account. It verifies runtime eligibility after each switch.

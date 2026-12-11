@@ -71,8 +71,10 @@ def pyjson($sort):
 			| map((.key | tojson) + ": " + (.value | pyjson($sort))) | join(", ")) + "}"
 	elif type == "array" then "[" + (map(pyjson($sort)) | join(", ")) + "]"
 	else tojson end;
+def quota_keys($window):
+	{weekly: ["seven_day"], "five-hour": ["five_hour"], either: ["five_hour", "seven_day"]}[$window];
 def parse_quota($window):
-	({weekly: ["seven_day"], "five-hour": ["five_hour"], either: ["five_hour", "seven_day"]}[$window]) as $keys
+	(quota_keys($window) | if index("five_hour") == null then . + ["five_hour"] else . end) as $keys
 	| if type != "object" then fail("Claude usage response is not an object") else . end
 	| . as $payload
 	| reduce $keys[] as $key ({};
@@ -608,12 +610,23 @@ selector_check() {
 	resolve_account "$cfg_fallback"
 	api_quota "$account_json" "$cfg_window"
 	fallback_quota="$quota_json"
-	jqx "$preferred_quota" -r 'all(.[]; .remaining > $threshold) | tostring' --argjson threshold "$cfg_threshold"
+	jqx "$preferred_quota" -r '. as $quota | all(quota_keys($window)[]; $quota[.].remaining > $threshold) | tostring' \
+		--arg window "$cfg_window" --argjson threshold "$cfg_threshold"
 	if [ "$jq_out" = true ]; then
 		selected=preferred reason='preferred subscription still has remaining quota'
 	else
 		selected=fallback reason='preferred subscription is at or below the remaining quota threshold'
 	fi
+	jqx "$preferred_quota" -r '
+		if .five_hour.remaining == 0 and $fallback.five_hour.remaining == 0 then
+			fail("Both Claude subscriptions have exhausted their five-hour quota")
+		elif .five_hour.remaining == 0 then "fallback"
+		elif $fallback.five_hour.remaining == 0 then "preferred"
+		else "none" end' --argjson fallback "$fallback_quota"
+	case "$jq_out" in
+		fallback) selected=fallback reason='preferred subscription has exhausted its five-hour quota' ;;
+		preferred) selected=preferred reason='fallback subscription has exhausted its five-hour quota' ;;
+	esac
 	selector_switch "$selected"
 	check_result="$(jq -nc --arg selected "$selected" --argjson preferred "$preferred_quota" \
 		--argjson fallback "$fallback_quota" --arg reason "$reason" \
@@ -749,7 +762,7 @@ status_report() {
 			[$windows[] as $w | ([try $l.quotas[$role][$w[0]].remaining catch null] | .[0]) as $v
 				| "\($w[1])=\(if ($v | finite_number) and $v >= 0 and $v <= 100 then $v | tostring else "unknown" end)"]
 			| join(";");
-		({weekly: [["seven_day", "weekly"]], "five-hour": [["five_hour", "five-hour"]],
+		({weekly: [["seven_day", "weekly"], ["five_hour", "five-hour"]], "five-hour": [["five_hour", "five-hour"]],
 			either: [["five_hour", "five-hour"], ["seven_day", "weekly"]]}[$c.window]) as $windows
 		| ($l | get("timestamp"; "never")) as $timestamp
 		| ($l | get("selected"; "none") | tostring) as $selected
