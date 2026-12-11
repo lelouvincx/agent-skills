@@ -144,6 +144,10 @@ Amp backend
 
 The Docker config must use `host: ""` inside the container. Binding CLIProxyAPI to `127.0.0.1` inside Docker would bind to the container loopback and break host port publishing.
 
+`amp-claude-selector` checks both accounts' five-hour quota on every automatic run, regardless of the configured threshold window. If only one account has five-hour quota left, it selects that account. If both have quota, it applies the configured company preference and threshold. If both are exhausted or quota is unknown, it leaves account eligibility unchanged and reports failure. Paused manual selection remains an explicit override.
+
+Failover happens on the next successful scheduled check, not during an inference request. Use `amp-claude-selector configure --interval 300` for five-minute checks. Selection keeps configured native Amp Claude connections in sync. Status shows five-hour quota alongside the configured threshold window.
+
 The validated Amp mappings are narrow and explicit:
 
 ```text

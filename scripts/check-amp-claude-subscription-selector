@@ -249,7 +249,7 @@ for option in '--threshold 101' '--threshold nope' '--interval 0' '--interval -5
 	fails run_tool install --preferred company.json --fallback personal.json $option
 done
 
-# --- Policy: only the company account's quota decides ---
+# --- Policy: company threshold applies when both five-hour quotas are available ---
 ok run_tool run
 out_is 'preferred subscription still has remaining quota'
 [ ! -s "$tmp/patches" ]
@@ -302,6 +302,62 @@ ok run_tool run
 [ "$(enabled_accounts)" = company.json ]
 json_ok "$state/last-run.json" '(.quotas.preferred | keys) == ["five_hour", "seven_day"]'
 ok run_tool configure --window weekly
+
+# Five-hour exhaustion overrides every threshold window in either direction.
+for window in weekly five-hour either; do
+	write_config "{\"window\": \"$window\", \"amp_preferred\": \"work-id\", \"amp_fallback\": \"personal-id\"}"
+	reset_proxy 10 20
+	printf 'work-id\n' > "$tmp/amp-active"
+	set_proxy '.used5 = {"company.json": 100, "personal.json": 99.9}'
+	ok run_tool run
+	[ "$(enabled_accounts)" = personal.json ] || check_failed "$window must escape company five-hour exhaustion"
+	file_is "$tmp/amp-active" personal-id
+	json_ok "$state/last-run.json" '.selected == "fallback" and .quotas.preferred.five_hour.remaining == 0'
+	# Exhaustion of both accounts must not toggle eligibility or native selection.
+	set_proxy '.used5["personal.json"] = 100'
+	fails run_tool run
+	err_has 'Both Claude subscriptions have exhausted their five-hour quota'
+	[ "$(enabled_accounts)" = personal.json ]
+	file_is "$tmp/amp-active" personal-id
+	# Company recovers barely above zero, below its threshold in every window.
+	set_proxy '.used["company.json"] = 90 | .used5["company.json"] = 99.9'
+	ok run_tool run
+	[ "$(enabled_accounts)" = company.json ] || check_failed "$window must escape personal five-hour exhaustion"
+	file_is "$tmp/amp-active" work-id
+	# Once both recover, return to the configured preference threshold.
+	set_proxy '.used5["personal.json"] = 0'
+	ok run_tool run
+	[ "$(enabled_accounts)" = personal.json ]
+	set_proxy '.used["company.json"] = 10 | .used5["company.json"] = 0'
+	ok run_tool run
+	[ "$(enabled_accounts)" = company.json ]
+	file_is "$tmp/amp-active" work-id
+	# A weekly threshold must not treat low, nonzero five-hour quota as exhausted.
+	set_proxy '.used5["company.json"] = 99.9'
+	ok run_tool run
+	if [ "$window" = weekly ]; then
+		[ "$(enabled_accounts)" = company.json ]
+	else
+		[ "$(enabled_accounts)" = personal.json ]
+	fi
+done
+write_config '{}'
+
+# Weekly mode still requires valid five-hour data for both accounts.
+for account in company personal; do
+	for invalid in null true '"100"' -1 101; do
+		reset_proxy 10 20
+		jq -nc --argjson invalid "$invalid" '{status_code: 200,
+			body: ({seven_day: {utilization: 10}, five_hour: {utilization: $invalid}} | tojson)}' > "$tmp/invalid-response"
+		if [ "$account" = personal ]; then
+			printf '%s\n' '{"status_code":200,"body":"{\"seven_day\":{\"utilization\":10},\"five_hour\":{\"utilization\":0}}"}' > "$tmp/responses"
+		fi
+		cat "$tmp/invalid-response" >> "$tmp/responses"
+		fails run_tool run
+		err_has 'No usable five_hour quota'
+		[ ! -s "$tmp/patches" ] || check_failed 'unknown five-hour quota must not switch'
+	done
+done
 
 reset_proxy 10 20
 set_proxy '.files += [{name: "third.json", auth_index: "3", disabled: false, provider: "claude", source: "file"}]'
@@ -393,7 +449,7 @@ fails run_tool run
 err_has 'Claude usage request failed (HTTP 403)'
 if grep -Fq sensitive "$tmp/err" "$state/last-run.json" "$state/selector.log"; then check_failed 'a response body leaked'; fi
 
-success='{"status_code":200,"body":"{\"seven_day\":{\"utilization\":12}}"}'
+success='{"status_code":200,"body":"{\"seven_day\":{\"utilization\":12},\"five_hour\":{\"utilization\":0}}"}'
 rate_limit_case() { # header, expected sleeps, recovered
 	local limited
 	limited="$(jq -nc --argjson header "$1" '{status_code: 429, header: $header, body: "sensitive"}')"
@@ -465,15 +521,15 @@ Last check: 2026-10-03 22:55:28 UTC+7
 Next check: 2026-10-03 23:55:28 UTC+7
 Result: ok
 Selected: company (company.json)
-Preferred remaining: weekly 85%
-Fallback remaining: weekly 100%
+Preferred remaining: weekly 85%; five-hour unknown
+Fallback remaining: weekly 100%; five-hour unknown
 Reason: preferred subscription still has remaining quota'
 [ ! -s "$tmp/calls" ] || check_failed 'status must not call the Management API'
 
 rm "$state/last-run.json" "$loaded"
 ok run_tool status
 for line in 'Last check: never' 'Next check: not scheduled' 'Result: never run' 'Selected: none' \
-	'Preferred remaining: weekly unknown' 'Reason: selector has not run yet'; do
+	'Preferred remaining: weekly unknown; five-hour unknown' 'Reason: selector has not run yet'; do
 	grep -Fxq "$line" "$tmp/out" || check_failed "status lacks '$line'"
 done
 touch "$loaded"
@@ -484,7 +540,7 @@ touch "$state/paused"
 printf '%s\n' '{"timestamp": "invalid", "result": "failed", "selected": "unknown", "reason": "Claude usage request failed"}' > "$state/last-run.json"
 ok run_tool status
 for line in 'Background check: paused' 'Last check: unknown' 'Next check: paused' 'Result: failed' 'Selected: unknown' \
-	'Fallback remaining: weekly unknown' 'Reason: Claude usage request failed'; do
+	'Fallback remaining: weekly unknown; five-hour unknown' 'Reason: Claude usage request failed'; do
 	grep -Fxq "$line" "$tmp/out" || check_failed "status lacks '$line'"
 done
 rm "$state/paused"
