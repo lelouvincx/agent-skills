@@ -155,4 +155,41 @@ for invalid_path in /plugin/skills/demo ../fixture-main ./plugin/skills/demo plu
 	fi
 done
 
+# Skills that share one archive download it once; a pinned archive is skipped
+# until its URL or personal overlay changes.
+pinned_archive="$tmp/pinned/0123456789abcdef0123456789abcdef01234567"
+mkdir -p "$tmp/pinned"
+build_archive v3
+cp "$archive" "$pinned_archive"
+cat > "$tmp/pinned-config.yaml" <<EOF
+skills:
+  - name: demo
+    archive: file://$pinned_archive
+    archive_path: plugin/skills/demo
+    enabled: true
+  - name: demo-copy
+    archive: file://$pinned_archive
+    archive_path: plugin/skills/demo
+    enabled: true
+EOF
+run_pinned_sync() {
+	HOME="$home" SKILLS_DIR="$test_repo/skills" REMOTE_SKILLS_CONFIG="$tmp/pinned-config.yaml" \
+		AMP_CONFIG_DIR="$home/.config/amp" "$test_repo/sync-skills.sh" --remote
+}
+run_pinned_sync > "$tmp/pinned-first.log"
+grep -q '^→ demo-copy: fetching archive\.\.\. reused download, ✓ synced complete directory$' "$tmp/pinned-first.log"
+node "$test_repo/skills/demo/scripts/live.mjs" --help | grep -q '^live v3$'
+
+build_archive v4
+cp "$archive" "$pinned_archive"
+run_pinned_sync > "$tmp/pinned-second.log"
+grep -q '^→ demo: ✓ up-to-date (pinned archive)$' "$tmp/pinned-second.log"
+node "$test_repo/skills/demo/scripts/live.mjs" --help | grep -q '^live v3$'
+
+printf '\nChanged instructions.\n' >> "$test_repo/skills/demo/PERSONAL.md"
+run_pinned_sync >/dev/null
+node "$test_repo/skills/demo/scripts/live.mjs" --help | grep -q '^live v4$'
+grep -q '^Changed instructions\.$' "$test_repo/skills/demo/SKILL.md"
+node "$test_repo/skills/demo-copy/scripts/live.mjs" --help | grep -q '^live v3$'
+
 echo "Remote archive sync check passed"
