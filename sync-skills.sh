@@ -14,6 +14,8 @@ LEGACY_AGENTS_SKILLS_DIR="$HOME/.agents/skills"
 AMP_CONFIG_DIR="${AMP_CONFIG_DIR:-$HOME/.config/amp}"
 LOCAL_BIN="$HOME/.local/bin"
 LOCAL_SHARE="$HOME/.local/share"
+# Per-process download cache for remote skill archives; created on first use.
+REMOTE_ARCHIVE_CACHE=""
 
 mkdir -p "$CLAUDE_DESKTOP_SKILLS_DIR" "$AGENTS_SKILLS_DIR" "$LOCAL_BIN"
 
@@ -207,16 +209,40 @@ sync_remote_archive_skill() {
 		return 1
 	fi
 
+	# An archive pinned to a commit cannot change, so skip it when the last sync
+	# used the same URL, path and personal overlay.
+	if [[ "$archive" =~ /[0-9a-f]{40}$ ]] && [ -f "$skill_dir/SKILL.md" ] && [ -f "$skill_dir/.remote-source" ]; then
+		if [ -f "$personal_file" ]; then
+			personal_hash="$(shasum -a 256 "$personal_file" | awk '{print $1}')"
+		fi
+		if grep -Fqx "SOURCE_URL=$archive" "$skill_dir/.remote-source" \
+			&& grep -Fqx "ARCHIVE_PATH=$archive_path" "$skill_dir/.remote-source" \
+			&& grep -Fqx "PERSONAL_HASH=$personal_hash" "$skill_dir/.remote-source"; then
+			echo "→ $name: ✓ up-to-date (pinned archive)"
+			return 0
+		fi
+		personal_hash=""
+	fi
+
 	work_dir="$(mktemp -d "$SKILLS_DIR/.${name}-remote.XXXXXX")"
-	archive_file="$work_dir/source.tar.gz"
+	# Several skills can share one upstream archive; download each URL once per sync.
+	if command -v sha256sum &>/dev/null; then
+		archive_file="$(printf '%s' "$archive" | sha256sum | awk '{print $1}')"
+	else
+		archive_file="$(printf '%s' "$archive" | shasum -a 256 | awk '{print $1}')"
+	fi
+	archive_file="$REMOTE_ARCHIVE_CACHE/$archive_file.tar.gz"
 	extract_dir="$work_dir/extract"
 	publish_dir="$work_dir/publish"
 	normalized_file="$work_dir/normalized-skill.md"
 	mkdir -p "$extract_dir" "$publish_dir"
 
 	echo -n "→ $name: fetching archive... "
-	if ! curl -fsSL "$archive" -o "$archive_file" 2>/dev/null; then
+	if [ -f "$archive_file" ]; then
+		echo -n "reused download, "
+	elif ! curl -fsSL "$archive" -o "$archive_file.part" 2>/dev/null || ! mv "$archive_file.part" "$archive_file"; then
 		echo "✗ failed"
+		rm -f "$archive_file.part"
 		rm -rf "$work_dir"
 		return 1
 	fi
@@ -309,6 +335,11 @@ sync_remote_skills() {
 
 	echo "Syncing remote skills..."
 	echo ""
+
+	if [ -z "${REMOTE_ARCHIVE_CACHE:-}" ]; then
+		REMOTE_ARCHIVE_CACHE="$(mktemp -d)"
+		trap 'rm -rf "$REMOTE_ARCHIVE_CACHE"' EXIT
+	fi
 
 	while IFS='|' read -r name url enabled files archive archive_path; do
 		if [ -n "$requested_skill" ] && [ "$name" != "$requested_skill" ]; then
