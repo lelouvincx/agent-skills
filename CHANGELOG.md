@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Keep amp-claude-selector status available during checks, wait for switches before reading live accounts, and retry interrupted Amp reads without repeating account changes. [#365](https://github.com/lelouvincx/agent-skills/pull/365)
 - Route new Holistics work projects to preparing-work-repositories-for-orbs from the global guidance, and require their stored pre-setup script to end with the current agent-skills dispatcher instead of committing Amp files to work repositories. [#363](https://github.com/lelouvincx/agent-skills/pull/363)
 - Switch Claude accounts on five-hour quota exhaustion in either direction while preserving the configured threshold policy, and show five-hour quota in weekly status reports. [#362](https://github.com/lelouvincx/agent-skills/pull/362)
 - Simplify global agent guidance, preserve approval and credential boundaries, and document account-level instruction updates separately from local projection. [#361](https://github.com/lelouvincx/agent-skills/pull/361)
