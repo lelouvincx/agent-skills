@@ -512,24 +512,23 @@ native_load() {
 	native_states
 }
 
-native_state() {
-	local id="$1" state
-	run_cmd '' "$native_amp" config model-providers show "$id" || fail "$cmd_error"
-	state="$(printf '%s' "$cmd_output" | jq -rs --arg id "$id" 'if length != 1 then "invalid" else .[0]
-		| if type == "object" and .id == $id and .type == "model_provider_claude_sub" and (.active | type) == "boolean"
-			then .active | tostring else "unsupported" end end' 2>/dev/null)" || state=invalid
-	case "$state" in
-		true|false) native_active="$state" ;;
-		unsupported) fail 'Amp sync requires Claude subscription connection IDs, not list indexes' ;;
-		*) fail 'Amp returned invalid connection JSON' ;;
-	esac
-}
-
 native_states() {
-	native_state "$cfg_amp_preferred"
-	native_preferred_active="$native_active"
-	native_state "$cfg_amp_fallback"
-	native_fallback_active="$native_active"
+	local states
+	# A dropped connection is safe to retry on reads, not on activation.
+	if ! run_cmd '' "$native_amp" config model-providers list --json; then
+		"$sleep_command" 1 9>&-
+		run_cmd '' "$native_amp" config model-providers list --json || fail "$cmd_error"
+	fi
+	states="$(printf '%s' "$cmd_output" | jq -ers --arg work "$cfg_amp_preferred" --arg personal "$cfg_amp_fallback" '
+		def active($id):
+			map(select(.id == $id))
+			| if length == 1 and .[0].type == "model_provider_claude_sub" and (.[0].active | type) == "boolean"
+			  then .[0].active else null end;
+		if length != 1 or (.[0] | type) != "array" then error else .[0] end
+		| [active($work), active($personal)]
+		| if any(.[]; . == null) then "unsupported" else @tsv end' 2>/dev/null)" || fail 'Amp returned invalid connection JSON'
+	[ "$states" != unsupported ] || fail 'Amp sync requires Claude subscription connection IDs, not list indexes'
+	read -r native_preferred_active native_fallback_active <<< "$states"
 }
 
 native_roles() {
@@ -550,13 +549,13 @@ native_select() {
 	# Claude activation replaces the active subscription of the same type.
 	if [ "$selected_active" != true ]; then
 		run_cmd '' "$native_amp" config model-providers activate "$selected_id" || fail "$cmd_error"
+		native_roles "$selected"
 	fi
-	native_roles "$selected"
 	[ "$selected_active" = true ] || fail 'Amp Claude activation verification failed'
 	if [ "$other_active" = true ]; then
 		run_cmd '' "$native_amp" config model-providers deactivate "$other_id" --yes || fail "$cmd_error"
+		native_roles "$selected"
 	fi
-	native_roles "$selected"
 	if [ "$selected_active" != true ] || [ "$other_active" != false ]; then
 		fail 'Amp Claude account selection verification failed'
 	fi
@@ -1121,15 +1120,19 @@ main() {
 	# Keep the key in this shell only; no child process inherits it or the resolver's credentials.
 	management_key="${CLIPROXY_MANAGEMENT_KEY-}"
 	unset CLIPROXY_MANAGEMENT_KEY OP_SERVICE_ACCOUNT_TOKEN AGENT_SECRET_AUTH
+	# save_json replaces each snapshot atomically, even during a slow check.
+	if [ "$action" = status ]; then
+		load_config
+		status_report
+		return 0
+	fi
 	exec 9>>"$state_dir/selector.lock"
 	chmod 600 "$state_dir/selector.lock"
-	if [ "$action" = run ]; then
-		# RunAtLoad can start before install or resume releases its lock.
-		# Let that check wait rather than lose the first evaluation.
-		"$lockf_command" -s 9 || fail 'Another selector operation is running'
-	else
-		"$lockf_command" -s -t 0 9 || fail 'Another selector operation is running'
-	fi
+	# Scheduled checks and live reads must wait for a switch to finish.
+	case "$action" in
+		run|usage-collect|accounts) "$lockf_command" -s 9 || fail 'Another selector operation is running' ;;
+		*) "$lockf_command" -s -t 0 9 || fail 'Another selector operation is running' ;;
+	esac
 	case "$action" in
 		setup-management) setup_management; return 0 ;;
 		install) install_selector; return 0 ;;
@@ -1175,7 +1178,6 @@ main() {
 			rm -f "$state_dir/paused"
 			printf '%s\n' 'Resumed'
 			;;
-		status) status_report ;;
 		accounts) require_key; print_accounts ;;
 		use)
 			if [ ! -e "$state_dir/paused" ] || agent_loaded; then

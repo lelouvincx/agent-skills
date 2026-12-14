@@ -96,14 +96,21 @@ cat >> "$bin/amp" <<'EOF'
 active="$TEST_DIR/amp-active"
 touch "$active"
 case "$3" in
-	show)
-		is_active=false
-		! grep -Fxq "$4" "$active" || is_active=true
-		printf '{\n  "id": "%s",\n  "type": "%s",\n  "active": %s\n}\n' "$4" "${TEST_AMP_KIND:-model_provider_claude_sub}" "$is_active"
+	list)
+		[ "$4" = --json ] || exit 8
+		echo list >> "$TEST_DIR/amp-reads"
+		if [ -n "${TEST_AMP_READ_FAIL:-}" ] || [ -e "$TEST_DIR/drop-read" ]; then
+			rm -f "$TEST_DIR/drop-read"
+			exit 1
+		fi
+		jq -n --rawfile active "$active" --arg kind "${TEST_AMP_KIND:-model_provider_claude_sub}" '
+			["personal-id", "work-id"] | map(. as $id | {id: $id, type: $kind,
+				active: ($active | split("\n") | index($id) != null)})'
 		;;
 	activate)
 		printf 'activate %s\n' "$4" >> "$TEST_DIR/amp-writes"
 		[ -z "${TEST_AMP_FAIL:-}" ] || exit 8
+		[ -z "${TEST_DROP_AFTER_ACTIVATE:-}" ] || touch "$TEST_DIR/drop-read"
 		[ -n "${TEST_AMP_IGNORE:-}" ] || printf '%s\n' "$4" > "$active"
 		;;
 	deactivate)
@@ -382,7 +389,12 @@ write_config '{"amp_preferred": "work-id", "amp_fallback": "personal-id"}'
 printf 'personal-id\n' > "$tmp/amp-active"
 : > "$tmp/amp-writes"
 reset_proxy 10 20
-ok run_tool run
+: > "$tmp/amp-reads"
+TEST_AMP_READ_FAIL=1 fails run_tool run
+file_is "$tmp/amp-reads" $'list\nlist'
+[ ! -s "$tmp/patches" ] && [ ! -s "$tmp/amp-writes" ] || check_failed 'failed preflight changed selection'
+TEST_DROP_AFTER_ACTIVATE=1 ok run_tool run
+file_is "$tmp/amp-writes" 'activate work-id'
 file_is "$tmp/amp-active" work-id
 set_proxy '.used["company.json"] = 60'
 ok run_tool run
@@ -391,7 +403,9 @@ file_is "$tmp/amp-active" personal-id
 set_proxy '.used["company.json"] = 10'
 ok run_tool run
 file_is "$tmp/amp-active" work-id
+: > "$tmp/amp-reads"
 ok run_tool run
+file_is "$tmp/amp-reads" $'list\nlist'
 file_is "$tmp/amp-writes" $'activate work-id\nactivate personal-id\nactivate work-id'
 
 touch "$state/paused"
@@ -615,11 +629,14 @@ rm -f "$state/paused" "$loaded" "$state/last-run.json"
 TEST_RESOLVER_FAIL=1 fails run_tool run
 json_ok "$state/last-run.json" '.result == "failed" and .selected == "unknown" and .reason == "Agent-secrets resolution failed"'
 
-# The selector lock serializes operations and dies with its owner.
+# Status can read the last completed result while the selector serializes writes.
+write_config '{}'
 touch "$tmp/hold"
 ( exec 9>>"$state/selector.lock"; "$bin/lockf" -s -t 0 9; touch "$tmp/locked"; while [ -e "$tmp/hold" ]; do /bin/sleep 0.05; done ) &
 holder=$!
 while [ ! -e "$tmp/locked" ]; do /bin/sleep 0.05; done
+ok run_tool status
+grep -Fxq 'Reason: Agent-secrets resolution failed' "$tmp/out"
 fails run_tool pause
 err_has 'Another selector operation is running'
 rm "$tmp/hold"
