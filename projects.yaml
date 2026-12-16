@@ -256,6 +256,22 @@ projects:
       - google sheets semantic layer demo
     description: Holistics Semantic Layer for Google Sheets presales demo.
 
+  data-team-umbrella:
+    github: holistics/data-team-umbrella
+    owner: holistics
+    dir: holistics/data-team-umbrella
+    aliases:
+      - data team umbrella
+      - data umbrella
+      - data team hub
+      - umbrella
+    description: >-
+      Shared Data team hub for cross-repo work: runbooks, decision records,
+      the data-lineage viewer and bootstrap.sh, which clones its own copies
+      of the pipeline repositories into repos/. For orbs, use the
+      GitHub-mapped project lelouvincx/data-team-umbrella
+      (https://ampcode.com/@lelouvincx/data-team-umbrella).
+
   data-internal:
     github: holistics/data-internal
     owner: holistics

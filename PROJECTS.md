@@ -67,6 +67,7 @@ AGENTS_REGISTRY_ENV=vps project-resolve prefect --path
 | `demo-amql-sl-benchmark` | `holistics` | `~/Developer/holistics/presales/demo-amql-sl-benchmark` | `holistics/demo-amql-sl-benchmark` |
 | `semantic-layer-benchmark` | `holistics` | `~/Developer/holistics/presales/semantic-layer-benchmark` | `holistics/semantic-layer-benchmark` |
 | `demo-open-semantic-layer-sheets` | `holistics` | `~/Developer/holistics/presales/demo-open-semantic-layer-sheets` | `holistics/demo-open-semantic-layer-sheets` |
+| `data-team-umbrella` | `holistics` | `~/Developer/holistics/data-team-umbrella` | `holistics/data-team-umbrella` |
 | `data-internal` | `holistics` | `~/Developer/holistics/data/data-internal` | `holistics/data-internal` |
 | `internal-anfra-aml` | `holistics` | `~/Developer/holistics/data/internal-anfra-aml` | `holistics/internal-anfra-aml` |
 | `data-eu` | `holistics` | `~/Developer/holistics/data/data-eu` | `holistics/data-eu` |
