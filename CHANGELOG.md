@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Explain requests for understanding literally with a concrete example, without inferring distress or offering reassurance. [#369](https://github.com/lelouvincx/agent-skills/pull/369)
 - Delete a merged pull request's head branch and worktree without asking, through a standing rule in the global guidance. [#368](https://github.com/lelouvincx/agent-skills/pull/368)
 - Point the Holistics data repositories at their new home under data-team-umbrella/repos, and make data-team-umbrella the main data workspace by folding the old data entry's aliases into it; register airbyte-config with its GitHub-mapped Amp project. [#367](https://github.com/lelouvincx/agent-skills/pull/367)
 - Register data-team-umbrella, the shared Holistics Data team hub, with its GitHub-mapped Amp project, and resolve umbrella aliases to it. [#366](https://github.com/lelouvincx/agent-skills/pull/366)
