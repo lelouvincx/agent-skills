@@ -73,6 +73,7 @@ AGENTS_REGISTRY_ENV=vps project-resolve prefect --path
 | `data-sg` | `holistics` | `~/Developer/holistics/data-team-umbrella/repos/data-sg` | `holistics/data-sg` |
 | `data-us` | `holistics` | `~/Developer/holistics/data-team-umbrella/repos/data-us` | `holistics/data-us` |
 | `dbt` | `holistics` | `~/Developer/holistics/data-team-umbrella/repos/dbt` | `holistics/dbt` |
+| `airbyte-config` | `holistics` | `~/Developer/holistics/data-team-umbrella/repos/airbyte-config` | `holistics/airbyte-config` |
 | `prefect` | `holistics` | `~/Developer/holistics/data-team-umbrella/repos/prefect` | `holistics/prefect` |
 | `snowplow` | `holistics` | `~/Developer/holistics/data-team-umbrella/repos/snowplow` | `holistics/snowplow` |
 | `snowplow-schemas` | `holistics` | `~/Developer/holistics/data-team-umbrella/repos/snowplow-schemas` | `holistics/snowplow-schemas` |

@@ -330,6 +330,20 @@ projects:
       - data dbt
     description: Holistics dbt project.
 
+  airbyte-config:
+    github: holistics/airbyte-config
+    owner: holistics
+    dir: holistics/data-team-umbrella/repos/airbyte-config
+    aliases:
+      - airbyte config
+      - airbyte
+      - holistics airbyte
+    description: >-
+      Prod Airbyte sources, destinations and connections as code, deployed
+      through the Airbyte public API. For orbs, use the GitHub-mapped project
+      lelouvincx/airbyte-config
+      (https://ampcode.com/@lelouvincx/airbyte-config).
+
   prefect:
     github: holistics/prefect
     owner: holistics
