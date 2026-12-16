@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Register data-team-umbrella, the shared Holistics Data team hub, with its GitHub-mapped Amp project, and resolve umbrella aliases to it. [#366](https://github.com/lelouvincx/agent-skills/pull/366)
 - Keep amp-claude-selector status available during checks, wait for switches before reading live accounts, and retry interrupted Amp reads without repeating account changes. [#365](https://github.com/lelouvincx/agent-skills/pull/365)
 - Download each remote skill archive once per sync run and skip archives pinned to a commit when their URL, archive path and PERSONAL.md are unchanged, cutting warm orb setup from about 40s to 9s. [#364](https://github.com/lelouvincx/agent-skills/pull/364)
 - Route new Holistics work projects to preparing-work-repositories-for-orbs from the global guidance, and require their stored pre-setup script to end with the current agent-skills dispatcher instead of committing Amp files to work repositories. [#363](https://github.com/lelouvincx/agent-skills/pull/363)
