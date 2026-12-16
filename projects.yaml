@@ -182,15 +182,6 @@ projects:
       - malloy publisher
     description: Experiment evaluating Malloy and Malloy Publisher as an agentic BI tool.
 
-  data:
-    github: null
-    owner: holistics
-    dir: holistics/data
-    aliases:
-      - holistics data
-      - data workspace
-    description: Parent Holistics data workspace containing data-related repositories.
-
   presales:
     github: null
     owner: holistics
@@ -261,21 +252,24 @@ projects:
     owner: holistics
     dir: holistics/data-team-umbrella
     aliases:
+      - data
+      - holistics data
+      - data workspace
       - data team umbrella
       - data umbrella
       - data team hub
       - umbrella
     description: >-
-      Shared Data team hub for cross-repo work: runbooks, decision records,
-      the data-lineage viewer and bootstrap.sh, which clones its own copies
-      of the pipeline repositories into repos/. For orbs, use the
+      Main Holistics data workspace and shared Data team hub: runbooks,
+      decision records, the data-lineage viewer and bootstrap.sh. The data
+      repositories live under its repos/ directory. For orbs, use the
       GitHub-mapped project lelouvincx/data-team-umbrella
       (https://ampcode.com/@lelouvincx/data-team-umbrella).
 
   data-internal:
     github: holistics/data-internal
     owner: holistics
-    dir: holistics/data/data-internal
+    dir: holistics/data-team-umbrella/repos/data-internal
     aliases:
       - internal data
       - data internal
@@ -286,7 +280,7 @@ projects:
   internal-anfra-aml:
     github: holistics/internal-anfra-aml
     owner: holistics
-    dir: holistics/data/internal-anfra-aml
+    dir: holistics/data-team-umbrella/repos/internal-anfra-aml
     aliases:
       - internal anfra aml
       - internal anfra
@@ -298,7 +292,7 @@ projects:
   data-eu:
     github: holistics/data-eu
     owner: holistics
-    dir: holistics/data/data-eu
+    dir: holistics/data-team-umbrella/repos/data-eu
     aliases:
       - eu data
       - eu aml
@@ -308,7 +302,7 @@ projects:
   data-sg:
     github: holistics/data-sg
     owner: holistics
-    dir: holistics/data/data-sg
+    dir: holistics/data-team-umbrella/repos/data-sg
     aliases:
       - sg data
       - singapore data
@@ -319,7 +313,7 @@ projects:
   data-us:
     github: holistics/data-us
     owner: holistics
-    dir: holistics/data/data-us
+    dir: holistics/data-team-umbrella/repos/data-us
     aliases:
       - us data
       - united states data
@@ -330,16 +324,30 @@ projects:
   dbt:
     github: holistics/dbt
     owner: holistics
-    dir: holistics/data/dbt
+    dir: holistics/data-team-umbrella/repos/dbt
     aliases:
       - holistics dbt
       - data dbt
     description: Holistics dbt project.
 
+  airbyte-config:
+    github: holistics/airbyte-config
+    owner: holistics
+    dir: holistics/data-team-umbrella/repos/airbyte-config
+    aliases:
+      - airbyte config
+      - airbyte
+      - holistics airbyte
+    description: >-
+      Prod Airbyte sources, destinations and connections as code, deployed
+      through the Airbyte public API. For orbs, use the GitHub-mapped project
+      lelouvincx/airbyte-config
+      (https://ampcode.com/@lelouvincx/airbyte-config).
+
   prefect:
     github: holistics/prefect
     owner: holistics
-    dir: holistics/data/prefect
+    dir: holistics/data-team-umbrella/repos/prefect
     aliases:
       - holistics prefect
       - data prefect
@@ -348,7 +356,7 @@ projects:
   snowplow:
     github: holistics/snowplow
     owner: holistics
-    dir: holistics/data/snowplow
+    dir: holistics/data-team-umbrella/repos/snowplow
     aliases:
       - holistics snowplow
       - snowplow pipeline
@@ -357,7 +365,7 @@ projects:
   snowplow-schemas:
     github: holistics/snowplow-schemas
     owner: holistics
-    dir: holistics/data/snowplow/snowplow-schemas
+    dir: holistics/data-team-umbrella/repos/snowplow-schemas
     aliases:
       - snowplow schemas
       - holistics snowplow schemas

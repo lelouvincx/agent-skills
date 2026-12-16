@@ -35,7 +35,7 @@ gcloud config get-value project
 
 ## Holistics dbt Model Lookup
 
-When working in `/Users/lelouvincx/Developer/holistics/data/dbt`, do **not** guess BigQuery table names from dbt model names. This project customizes schemas and many model aliases.
+When working in `/Users/lelouvincx/Developer/holistics/data-team-umbrella/repos/dbt`, do **not** guess BigQuery table names from dbt model names. This project customizes schemas and many model aliases.
 
 Authoritative rule: parse dbt for the `prod` target and use `relation_name` from `manifest.json`.
 

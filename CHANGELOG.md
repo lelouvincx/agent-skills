@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Point the Holistics data repositories at their new home under data-team-umbrella/repos, and make data-team-umbrella the main data workspace by folding the old data entry's aliases into it; register airbyte-config with its GitHub-mapped Amp project. [#367](https://github.com/lelouvincx/agent-skills/pull/367)
 - Register data-team-umbrella, the shared Holistics Data team hub, with its GitHub-mapped Amp project, and resolve umbrella aliases to it. [#366](https://github.com/lelouvincx/agent-skills/pull/366)
 - Keep amp-claude-selector status available during checks, wait for switches before reading live accounts, and retry interrupted Amp reads without repeating account changes. [#365](https://github.com/lelouvincx/agent-skills/pull/365)
 - Download each remote skill archive once per sync run and skip archives pinned to a commit when their URL, archive path and PERSONAL.md are unchanged, cutting warm orb setup from about 40s to 9s. [#364](https://github.com/lelouvincx/agent-skills/pull/364)
