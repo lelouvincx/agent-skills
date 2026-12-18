@@ -30,6 +30,11 @@ EOF
 cat >> "$bin/docker" <<'EOF'
 state="$TEST_DIR/proxy.json"
 update() { jq "$@" "$state" > "$state.tmp" && mv "$state.tmp" "$state"; }
+if [ "$1" = inspect ]; then
+	printf 'inspect %s\n' "${!#}" >> "$TEST_DIR/inspects"
+	[ -e "$TEST_DIR/proxy-stopped" ] && echo false || echo true
+	exit 0
+fi
 if [ "$1" = restart ]; then
 	printf 'restart %s\n' "$2" >> "$TEST_DIR/calls"
 	jq -e '.queue == []' "$state" >/dev/null || printf 'restart before drain\n' >> "$TEST_DIR/leaks"
@@ -83,6 +88,36 @@ case "$method $endpoint" in
 		update '.queue |= .[1000:]'
 		;;
 	*) exit 9 ;;
+esac
+EOF
+
+# Anthropic for the direct path. Tokens are "access-NAME-N" and "refresh-NAME-N";
+# a refresh rotates both to N+1. Quotas come from proxy.json like the proxy fake.
+cat > "$bin/anthropic-curl" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$*" >> "$TEST_DIR/curl-args"
+config="$(cat)"
+value() { printf '%s\n' "$config" | sed -n "s/^$1 = //p" | jq -r . | head -n 1; }
+url="$(value url)"
+printf '%s\n' "$url" >> "$TEST_DIR/direct-calls"
+case "$url" in
+	https://api.anthropic.com/api/oauth/usage)
+		token="$(value header | sed -n 's/^Authorization: Bearer //p')"
+		if grep -Fxq "$token" "$TEST_DIR/revoked" 2>/dev/null; then printf '{}\n401 '; exit 0; fi
+		name="${token#access-}" name="${name%-*}"
+		jq -j --arg name "$name" '{seven_day: {utilization: .used[$name]}, five_hour: {utilization: (.used5[$name] // 0)}}' "$TEST_DIR/proxy.json"
+		printf '\n200 '
+		;;
+	https://platform.claude.com/v1/oauth/token)
+		request="$(value data)"
+		printf '%s' "$request" | jq -e '.client_id == "9d1c250a-e61b-44d9-88ed-5944d1962f5e" and .grant_type == "refresh_token"' >/dev/null
+		if [ -n "${TEST_REFRESH_FAIL:-}" ]; then printf '{"error":"invalid_grant"}\n400 '; exit 0; fi
+		printf '%s' "$request" | jq -j '.refresh_token | capture("^refresh-(?<name>.*)-(?<n>[0-9]+)$") | (.n | tonumber + 1) as $n
+			| {access_token: "access-\(.name)-\($n)", refresh_token: "refresh-\(.name)-\($n)", expires_in: 3600}'
+		printf '\n200 '
+		;;
+	*) exit 7 ;;
 esac
 EOF
 
@@ -190,7 +225,8 @@ run_tool() {
 		HOME="$tmp/home" PATH="$bin:$tmp/mise/shims:$PATH:$tmp/mise/shims/" TEST_DIR="$tmp" AMP_CLAUDE_SELECTOR_STATE_DIR="$state" \
 		AMP_CLAUDE_SELECTOR_LAUNCHCTL="$bin/launchctl" AMP_CLAUDE_SELECTOR_PLUTIL="$bin/plutil" \
 		AMP_CLAUDE_SELECTOR_LOCKF="$bin/lockf" AMP_CLAUDE_SELECTOR_HTPASSWD="$bin/htpasswd" \
-		AMP_CLAUDE_SELECTOR_SLEEP="$bin/sleep" "$tool" "$@"
+		AMP_CLAUDE_SELECTOR_SLEEP="$bin/sleep" AMP_CLAUDE_SELECTOR_CURL="$bin/anthropic-curl" \
+		AMP_CLAUDE_SELECTOR_AUTH_DIR="$tmp/auth" "$tool" "$@"
 }
 
 check_failed() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
@@ -791,6 +827,89 @@ grep -Fq '<integer>15</integer>' "$usage_plist"
 printf 'usage-statistics-enabled: true\nusage-statistics-enabled: false\n' > "$runtime/config.yaml"
 fails run_tool usage-install --runtime "$runtime"
 err_has 'Duplicate usage config setting; review config manually'
+
+# --- Stopped proxy: read and update the credential files directly ---
+state="$tmp/direct-state"
+auth_file() { # name, disabled, expired
+	jq -n --arg name "$1" --argjson disabled "$2" --arg expired "$3" '{type: "claude", email: "\($name)@example.com",
+		disabled: $disabled, expired: $expired, access_token: "access-\($name)-1", refresh_token: "refresh-\($name)-1",
+		claude_device_ids: ["kept"]}' > "$tmp/auth/$1"
+}
+reset_direct() {
+	reset_proxy "$1" "$2"
+	rm -rf "$tmp/auth" "$tmp/revoked" "$tmp/direct-calls" "$tmp/curl-args" "$tmp/inspects"
+	mkdir -p "$tmp/auth"
+	auth_file company.json false 2099-01-01T00:00:00+08:00
+	auth_file personal.json true 2099-01-01T00:00:00Z
+	printf '%s\n' '{"type": "codex", "access_token": "access-codex.json-1"}' > "$tmp/auth/codex.json"
+}
+disabled_of() { jq -r .disabled "$tmp/auth/$1"; }
+touch "$tmp/proxy-stopped"
+write_config '{"amp_preferred": "work-id", "amp_fallback": "personal-id"}'
+printf 'work-id\n' > "$tmp/amp-active"
+
+reset_direct 10 20
+ok run_tool run
+out_is 'preferred subscription still has remaining quota'
+[ ! -s "$tmp/calls" ] || check_failed 'a stopped proxy must not be called'
+[ "$(count inspect "$tmp/inspects")" = 1 ] || check_failed 'proxy state must be checked once per run'
+[ "$(count oauth/usage "$tmp/direct-calls")" = 2 ] && [ "$(count oauth/token "$tmp/direct-calls")" = 0 ]
+json_ok "$state/last-run.json" '.quotas.preferred.seven_day.remaining == 90 and .quotas.fallback.seven_day.remaining == 80'
+
+set_proxy '.used["company.json"] = 60'
+ok run_tool run
+[ "$(disabled_of company.json) $(disabled_of personal.json)" = 'true false' ] || check_failed 'direct switch must flip the files'
+file_is "$tmp/amp-active" personal-id
+jq -e '.claude_device_ids == ["kept"] and .access_token == "access-company.json-1"' "$tmp/auth/company.json" >/dev/null \
+	|| check_failed 'a status change must keep the other credential fields'
+[ "$(mode_of "$tmp/auth/company.json")" = 600 ]
+ok run_tool pause
+ok run_tool accounts
+out_is $'company.json: disabled\npersonal.json: enabled'
+ok run_tool use company
+[ "$(disabled_of company.json) $(disabled_of personal.json)" = 'false true' ]
+ok run_tool resume
+
+# An expiring token refreshes first; the rotated pair replaces the old one.
+reset_direct 10 20
+auth_file company.json false "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+ok run_tool run
+file_is "$tmp/direct-calls" $'https://platform.claude.com/v1/oauth/token\nhttps://api.anthropic.com/api/oauth/usage\nhttps://api.anthropic.com/api/oauth/usage'
+jq -e '.access_token == "access-company.json-2" and .refresh_token == "refresh-company.json-2"
+	and .claude_device_ids == ["kept"] and (.expired | fromdate) > now + 3000 and (.last_refresh | fromdate) <= now' \
+	"$tmp/auth/company.json" >/dev/null || check_failed "refresh stored $(jq -c 'del(.email)' "$tmp/auth/company.json")"
+[ -z "$(find "$tmp/auth" -name '*selector-tmp*')" ] || check_failed 'a temporary credential file was left behind'
+
+# A rejected token refreshes once and retries, like the proxy path.
+reset_direct 10 20
+printf 'access-company.json-1\n' > "$tmp/revoked"
+ok run_tool run
+[ "$(head -n 3 "$tmp/direct-calls" | sed 's|.*/||' | tr '\n' ' ')" = 'usage token usage ' ]
+jq -e '.access_token == "access-company.json-2"' "$tmp/auth/company.json" >/dev/null
+printf 'access-company.json-2\naccess-company.json-3\n' >> "$tmp/revoked"
+fails run_tool run
+err_has 'Claude usage request failed (HTTP 401)'
+
+reset_direct 10 20
+printf 'access-company.json-1\n' > "$tmp/revoked"
+cp "$tmp/auth/company.json" "$tmp/company-before.json"
+TEST_REFRESH_FAIL=1 fails run_tool run
+err_has 'Claude token refresh failed (HTTP 400) for company.json; log in again'
+cmp -s "$tmp/auth/company.json" "$tmp/company-before.json" || check_failed 'a failed refresh changed the credential file'
+if grep -Fq invalid_grant "$tmp/err" "$state/selector.log"; then check_failed 'a refresh body leaked'; fi
+
+# Tokens travel only on curl's stdin.
+if grep -Eq 'access-|refresh-' "$tmp/curl-args"; then check_failed 'a token reached curl arguments'; fi
+grep -Fxq -- '--config -' "$tmp/curl-args"
+
+# A running proxy owns the files: no direct calls and no file changes.
+rm "$tmp/proxy-stopped"
+reset_direct 60 20
+cp "$tmp/auth/company.json" "$tmp/company-before.json"
+ok run_tool run
+[ ! -e "$tmp/direct-calls" ] || check_failed 'a running proxy must keep the Management API path'
+cmp -s "$tmp/auth/company.json" "$tmp/company-before.json"
+[ "$(enabled_accounts)" = personal.json ]
 
 if [ -s "$tmp/leaks" ]; then check_failed "credentials or ordering leaked: $(cat "$tmp/leaks")"; fi
 printf '%s\n' 'Amp Claude subscription selector contracts passed.'

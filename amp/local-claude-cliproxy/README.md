@@ -46,6 +46,26 @@ At or below 40% weekly remaining on the company account, the selector chooses pe
 The selector switches back when the preferred account recovers above the threshold.
 If both five-hour quotas are exhausted or quota is unknown, the selector leaves both systems unchanged and reports failure.
 
+### Run the selector with the proxy stopped
+
+The proxy container can stay stopped. Start it only when a client such as OpenCode or Pi needs it:
+
+```bash
+docker start amp-cliproxyapi
+docker stop amp-cliproxyapi
+```
+
+Each selector run first asks Docker whether `amp-cliproxyapi` is running.
+If it is, the selector uses the Management API as described above.
+If it is stopped, or Docker is not running, `run`, `use`, `install` and `accounts` work on the credential files in `~/.local/share/amp-cliproxy/auth/` instead:
+
+- The selector reads each account's access token and asks `https://api.anthropic.com/api/oauth/usage` for its quota.
+- When a token expires within a minute, or Anthropic rejects it with 401, the selector refreshes it once at `https://platform.claude.com/v1/oauth/token`, the endpoint CLIProxyAPI v8.1.18 uses, and writes the rotated token pair back to the file.
+- The selector sets the `disabled` field in each file, so the proxy starts with the selected account enabled.
+
+Anthropic issues single-use refresh tokens. Only one program may refresh an account at a time, so the selector never touches the files while the proxy runs.
+The work usage collector (`usage-collect`) reads the proxy's usage queue and still needs the proxy running.
+
 ### Set up management access
 
 Create a dedicated random password in the `Agent Secrets` vault in 1Password.

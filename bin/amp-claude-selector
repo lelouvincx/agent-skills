@@ -14,7 +14,14 @@ plutil_command="${AMP_CLAUDE_SELECTOR_PLUTIL:-/usr/bin/plutil}"
 lockf_command="${AMP_CLAUDE_SELECTOR_LOCKF:-/usr/bin/lockf}"
 htpasswd_command="${AMP_CLAUDE_SELECTOR_HTPASSWD:-/usr/sbin/htpasswd}"
 sleep_command="${AMP_CLAUDE_SELECTOR_SLEEP:-sleep}"
+curl_command="${AMP_CLAUDE_SELECTOR_CURL:-/usr/bin/curl}"
+auth_dir="${AMP_CLAUDE_SELECTOR_AUTH_DIR:-$HOME/.local/share/amp-cliproxy/auth}"
 curl_image=curlimages/curl:8.12.1
+# Claude Code's OAuth client, as used by CLIProxyAPI v8 for token refresh.
+claude_token_url=https://platform.claude.com/v1/oauth/token
+claude_client_id=9d1c250a-e61b-44d9-88ed-5944d1962f5e
+claude_scope='user:profile user:inference user:sessions:claude_code user:mcp_servers user:file_upload'
+proxy_state=
 generic_error='Invalid configuration or local operation failed'
 recording_run=
 
@@ -35,6 +42,8 @@ Usage:
   amp-claude-selector usage-report [--details]
 
 Select Claude OAuth credentials through a local CLIProxyAPI v7 Management API.
+When the proxy container is stopped, run, use, install and accounts read and
+update the proxy's credential files directly instead.
 EOF
 }
 
@@ -434,7 +443,130 @@ data = $data"
 	api_response="$cmd_output"
 }
 
+# The running proxy owns its credential files and refreshes their single-use
+# refresh tokens, so the selector touches the files only while it is stopped.
+proxy_running() {
+	if [ -z "$proxy_state" ]; then
+		proxy_state=stopped
+		if run_cmd '' "$cfg_docker" inspect -f '{{.State.Running}}' "$cfg_container" && [ "$cmd_output" = true ]; then
+			proxy_state=running
+		fi
+	fi
+	[ "$proxy_state" = running ]
+}
+
+# update_auth PATH JQ_ARGS... replaces a credential file atomically with jq's output,
+# reading the file and then stdin as inputs. Tokens never reach process arguments.
+update_auth() {
+	local path="$1" temporary="$1.selector-tmp"
+	shift
+	if ! jq "$@" "$path" - > "$temporary" 2>/dev/null || ! chmod 600 "$temporary" || ! mv -f "$temporary" "$path"; then
+		rm -f "$temporary"
+		return 1
+	fi
+}
+
+# Call curl with a config on stdin and shape the result like a Management API api-call.
+direct_curl() {
+	local last code retry
+	run_cmd "$1silent
+max-time = 45
+write-out = \"\\n%{http_code} %header{retry-after}\"
+" "$curl_command" --config - || fail "$cmd_error"
+	last="${cmd_output##*$'\n'}"
+	code="${last%% *}" retry="${last#* }"
+	[[ "$code" =~ ^[0-9]{3}$ ]] || fail 'Claude request returned no HTTP status'
+	api_response="$(printf '%s' "${cmd_output%$'\n'*}" | jq -Rsc --argjson code "$((10#$code))" --arg retry "$retry" \
+		'{status_code: $code, body: ., header: (if $retry == "" then {} else {"Retry-After": $retry} end)}')" || fail "$generic_error"
+}
+
+direct_accounts() {
+	set -- "$auth_dir"/*.json
+	[ -f "$1" ] || fail "No proxy credential files in $auth_dir"
+	accounts_json="$(jq -nc '[inputs | select(type == "object" and .type == "claude")
+		| (input_filename | split("/") | last) as $name
+		| {name: $name, auth_index: $name, provider: "claude", source: "file", email,
+			disabled: (if has("disabled") then .disabled else false end)}]' "$@")" || fail 'Could not read Claude credential files'
+}
+
+direct_refresh() {
+	local path="$auth_dir/$1" request
+	request="$(jq -c --arg client "$claude_client_id" --arg scope "$claude_scope" '
+		if (.refresh_token | type) == "string" and .refresh_token != "" then
+			{client_id: $client, grant_type: "refresh_token", refresh_token, scope: $scope}
+		else error end' "$path" 2>/dev/null)" || fail "No refresh token in $1"
+	direct_curl "url = \"$claude_token_url\"
+request = \"POST\"
+header = \"Content-Type: application/json\"
+header = \"Accept: application/json, text/plain, */*\"
+user-agent = \"axios/1.15.2\"
+data = $(printf '%s' "$request" | jq -Rs .)
+"
+	response_status
+	case "$status_code" in
+		200) ;;
+		400|401|403) fail "Claude token refresh failed (HTTP $status_code) for $1; log in again" ;;
+		429)
+			jqx "$api_response" -r 'rate_limit_delay(0) | ceil | tostring'
+			fail "Claude token refresh failed (HTTP 429) for $1; retry after $jq_out seconds"
+			;;
+		*) fail "Claude token refresh failed (HTTP $status_code) for $1" ;;
+	esac
+	# Anthropic rotates the refresh token, so store the new pair before using it.
+	printf '%s' "$api_response" | update_auth "$path" -s '
+		(.[1].body | fromjson) as $r
+		| if ($r.access_token | type) != "string" or $r.access_token == "" or ($r.expires_in | type) != "number" then error else . end
+		| .[0] + {access_token: $r.access_token, refresh_token: ($r.refresh_token // .[0].refresh_token),
+			expired: (now + $r.expires_in | floor | todate), last_refresh: (now | floor | todate)}' \
+		|| fail 'Claude token refresh response is invalid'
+}
+
+direct_disable() {
+	update_auth "$auth_dir/$1" -s --argjson disabled "$2" '.[0] | .disabled = $disabled' < /dev/null \
+		|| fail 'Could not update a Claude credential file'
+	api_response="$(jq -c '{status: "ok", disabled}' "$auth_dir/$1")"
+}
+
+direct_usage() {
+	local path="$auth_dir/$1" token
+	# Refresh a token that expires within a minute instead of spending a request on a 401.
+	if jq -e "$jq_lib"' (try (.expired | timestamp_epoch) catch 0) < now + 60' "$path" >/dev/null 2>&1; then
+		direct_refresh "$1"
+	fi
+	token="$(jq -r '.access_token | if type == "string" and . != "" then . else error end' "$path" 2>/dev/null)" \
+		|| fail "No access token in $1"
+	direct_curl "url = \"https://api.anthropic.com/api/oauth/usage\"
+header = $(printf 'Authorization: Bearer %s' "$token" | jq -Rs .)
+header = \"anthropic-beta: oauth-2025-04-20\"
+header = \"Content-Type: application/json\"
+user-agent = \"claude-cli/2.1.280 (external, cli)\"
+"
+}
+
+quota_call() {
+	if proxy_running; then
+		api_call POST api-call "$2"
+	else
+		direct_usage "$(printf '%s' "$1" | jq -r .name)"
+	fi
+}
+
+refresh_call() {
+	local name
+	name="$(printf '%s' "$1" | jq -r .name)"
+	if proxy_running; then
+		jqx "$1" '{name, auth_index}'
+		api_call POST auth-files/refresh "$jq_out"
+	else
+		direct_refresh "$name"
+	fi
+}
+
 api_accounts() {
+	if ! proxy_running; then
+		direct_accounts
+		return 0
+	fi
 	api_call GET auth-files
 	jqx "$api_response" 'if (.files | type) != "array" then fail("Management API returned an invalid account list")
 		elif any(.files[]; type != "object") then fail("Management API returned an invalid account entry")
@@ -466,13 +598,12 @@ api_quota() {
 		}
 	}'
 	request="$jq_out"
-	api_call POST api-call "$request"
+	quota_call "$account" "$request"
 	response_status
 	if [ "$status_code" = 401 ]; then
-		jqx "$account" '{name, auth_index}'
-		api_call POST auth-files/refresh "$jq_out"
+		refresh_call "$account"
 		# One retry only, including for disabled credentials with expired tokens.
-		api_call POST api-call "$request"
+		quota_call "$account" "$request"
 		response_status
 	fi
 	for attempt in 0 1; do
@@ -480,7 +611,7 @@ api_quota() {
 		jqx "$api_response" -r "rate_limit_delay($attempt) | if . > 60 then \"stop\" else tostring end"
 		[ "$jq_out" != stop ] || break
 		"$sleep_command" "$jq_out" 9>&-
-		api_call POST api-call "$request"
+		quota_call "$account" "$request"
 		response_status
 	done
 	if [ "$status_code" != 200 ]; then
@@ -498,8 +629,12 @@ api_quota() {
 }
 
 api_disable() {
-	jqx "$1" '{name, auth_index, disabled: $disabled}' --argjson disabled "$2"
-	api_call PATCH auth-files/status "$jq_out"
+	if proxy_running; then
+		jqx "$1" '{name, auth_index, disabled: $disabled}' --argjson disabled "$2"
+		api_call PATCH auth-files/status "$jq_out"
+	else
+		direct_disable "$(printf '%s' "$1" | jq -r .name)" "$2"
+	fi
 	jqx "$api_response" 'if .status == "ok" and .disabled == $disabled then true
 		else fail("Credential status update was not confirmed") end' --argjson disabled "$2"
 }
