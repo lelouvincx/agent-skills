@@ -29,7 +29,7 @@ This section is Chinh's standing request to ask decision questions with `ask_use
 - Before extracting or transcribing a YouTube video, read `{AMP_CONFIG_DIR:~/.config/amp}/conventions/youtube-transcripts.md`.
 - Browser automation, browser testing or workflow timing: read `{AMP_CONFIG_DIR:~/.config/amp}/conventions/agent-browser.md` before acting.
 - Before any Cloudflare task, read `{AMP_CONFIG_DIR:~/.config/amp}/conventions/cloudflare.md`.
-- Before working with `.aml` files or interpreting Holistics or Anfra query results, read `{AMP_CONFIG_DIR:~/.config/amp}/conventions/holistics.md`.
+- Before working with `.aml` files, interpreting Holistics or Anfra query results, or running `anfra serve`, read `{AMP_CONFIG_DIR:~/.config/amp}/conventions/holistics.md`.
 - Before Python tasks, read `{AMP_CONFIG_DIR:~/.config/amp}/conventions/python.md`.
 - Before writing or editing SQL, read `{AMP_CONFIG_DIR:~/.config/amp}/conventions/sql.md`.
 - Before changing Amp plugin documentation or code, read `{AMP_CONFIG_DIR:~/.config/amp}/conventions/amp-plugins.md`.

@@ -10,6 +10,13 @@
 - Fetch the current API specification with `curl https://docs.holistics.io/api/v2.yml` before choosing an endpoint or request shape.
 - In order to interact with user attributes: authenticate with a Holistics API key.
 
+## Anfra serve in an orb
+
+- `anfra serve` rejects requests whose `Host` is not `127.0.0.1` or `localhost`, with HTTP 400 `invalid_request`. It has no setting to allow another host, so an Amp portal pointed at it fails.
+- To show it through a portal, run `anfra serve --addr 127.0.0.1:<port>` as one supervised service, and a reverse proxy as the portal service. The proxy rewrites `Host`, `Origin` and `Referer` to `127.0.0.1:<port>` and forwards upgrades and event streams, which live reload uses. Keep `anfra serve` on loopback: it has no authentication.
+- Open Data Apps at `/apps/<folder>/<name>`, without `.html`. The `.html` path renders "No Data App at …".
+- A Data App page queries only the datasets in its `<meta name="anfra-datasets" content="…">`. When KPIs stay empty, check `anfra validate` and the log from `anfra status` for "Unknown dataset".
+
 ## Code sync
 
 - `holistics sync-code` synchronizes the entire repository in both directions.
