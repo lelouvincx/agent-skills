@@ -52,6 +52,7 @@ This section is Chinh's standing request to ask decision questions with `ask_use
 
 - Create Git worktrees under `<repository-root>/.amp/worktrees/`.
 - Use the repository's template when opening a pull request.
+- When I ask you to ship a personal repository (`owner: lelouvincx` in the project registry), open the pull request without asking first.
 - Once a pull request has merged, delete its head branch on the remote and locally and remove its worktree, without asking. This standing approval covers only branches whose pull request shows as merged.
 - Use the repository's approved GitHub identity and publisher. Otherwise, use `chinh-dm-holistics` for Holistics repositories and `lelouvincx` for personal repositories. Authentication permission does not authorize writes or changes to publisher policy.
 
