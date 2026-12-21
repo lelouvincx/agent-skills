@@ -9,7 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
-- Open the pull request without asking when Chinh asks to ship a personal repository. [#372](https://github.com/lelouvincx/agent-skills/pull/372)
+- Open the pull request without asking when Chinh asks to ship a personal repository, as marked in the project registry, and allow the bot to publish to wwi-data-platform. [#372](https://github.com/lelouvincx/agent-skills/pull/372)
 - Let amp-claude-selector read and refresh the proxy's Claude credential files directly when the CLIProxyAPI container is stopped. [#370](https://github.com/lelouvincx/agent-skills/pull/370)
 - Explain requests for understanding literally with a concrete example, without inferring distress or offering reassurance. [#369](https://github.com/lelouvincx/agent-skills/pull/369)
 - Delete a merged pull request's head branch and worktree without asking, through a standing rule in the global guidance. [#368](https://github.com/lelouvincx/agent-skills/pull/368)
