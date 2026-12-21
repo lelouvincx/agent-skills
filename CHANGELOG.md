@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Document running anfra serve behind an Amp portal in orbs: a loopback anfra service plus a Host-rewriting proxy, the extensionless Data App path, and the anfra-datasets check for empty KPIs. [#371](https://github.com/lelouvincx/agent-skills/pull/371)
 - Let amp-claude-selector read and refresh the proxy's Claude credential files directly when the CLIProxyAPI container is stopped. [#370](https://github.com/lelouvincx/agent-skills/pull/370)
 - Explain requests for understanding literally with a concrete example, without inferring distress or offering reassurance. [#369](https://github.com/lelouvincx/agent-skills/pull/369)
 - Delete a merged pull request's head branch and worktree without asking, through a standing rule in the global guidance. [#368](https://github.com/lelouvincx/agent-skills/pull/368)
