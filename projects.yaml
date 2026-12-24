@@ -433,6 +433,20 @@ projects:
       - website
     description: Holistics marketing repository.
 
+  agentic-analytics-guidebook:
+    github: null
+    owner: holistics
+    dir: holistics/agentic-analytics-guidebook
+    aliases:
+      - agentic analytics guidebook
+      - agentic guidebook
+      - guidebook
+    description: >-
+      Holistics guidebook on agentic analytics for data teams, the follow-up to
+      the Analytics Setup Guidebook. Amp-hosted project
+      lelouvincx/agentic-analytics-guidebook
+      (https://ampcode.com/@lelouvincx/agentic-analytics-guidebook).
+
   dealops:
     github: holistics/dealops
     owner: holistics
