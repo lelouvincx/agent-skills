@@ -84,6 +84,7 @@ AGENTS_REGISTRY_ENV=vps project-resolve prefect --path
 | `holistics-skills` | `holistics` | `~/Developer/holistics/skills` | `holistics/skills` |
 | `internal-skills` | `holistics` | `~/Developer/holistics/internal-skills` | `holistics/internal-skills` |
 | `marketing` | `holistics` | `~/Developer/holistics/marketing` | `holistics/marketing` |
+| `agentic-analytics-guidebook` | `lelouvincx` | `~/Developer/holistics/agentic-analytics-guidebook` | `null` |
 | `dealops` | `holistics` | `~/Developer/holistics/presales/dealops` | `holistics/dealops` |
 | `add2cart` | `holistics` | `~/Developer/holistics/add2cart` | `holistics/add2cart` |
 | `holistics-remotion` | `holistics` | `~/Developer/holistics/remotion` | `holistics/holistics-remotion` |
