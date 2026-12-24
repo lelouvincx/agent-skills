@@ -435,7 +435,7 @@ projects:
 
   agentic-analytics-guidebook:
     github: null
-    owner: holistics
+    owner: lelouvincx
     dir: holistics/agentic-analytics-guidebook
     aliases:
       - agentic analytics guidebook
