@@ -44,6 +44,7 @@ The source column says where a skill comes from:
 | [shipping-personal-projects](../skills/shipping-personal-projects/SKILL.md) | Local | ship approved personal projects through the bot publisher and repository release gates |
 | [proto](../skills/proto/SKILL.md) | Local | deploy static sites, SPAs, and images with route-specific preflight and verification |
 | [security-audit](../skills/security-audit/SKILL.md) | Remote | review security boundaries and run coverage-led audits with independently verified findings |
+| [scanning-for-secrets](../skills/scanning-for-secrets/SKILL.md) | Local | scan BigQuery values, buckets, files, and Git history for leaked credentials without writing out their values |
 
 ## Holistics and data
 
