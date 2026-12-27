@@ -94,6 +94,7 @@ AGENTS_REGISTRY_ENV=vps project-resolve prefect --path
 | `lookup-vocab` | `lelouvincx` | `~/Developer/lookup-vocab` | `lelouvincx/lookup-vocab` |
 | `learn-sql` | `lelouvincx` | `~/Developer/learn-sql` | `lelouvincx/learn-sql` |
 | `wwi-data-platform` | `lelouvincx` | `~/Developer/wwi-data-platform` | `lelouvincx/wwi-data-platform` |
+| `mac-performance` | `lelouvincx` | `~/Developer/mac-performance` | `lelouvincx/mac-performance` |
 
 ## Matching policy
 

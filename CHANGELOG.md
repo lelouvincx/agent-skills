@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Register mac-performance, the Mac activity sampler and its Anfra dashboard, with its GitHub-mapped Amp project, and resolve mac pulse aliases to it. [#377](https://github.com/lelouvincx/agent-skills/pull/377)
 - Make agent-bot-pr commit refuse a commit that changes an Anfra project unless anfra validate passes on the staged content, and allow the bot to publish to mac-performance. [#376](https://github.com/lelouvincx/agent-skills/pull/376)
 - Clarify when to use model measures, dataset metrics and ad-hoc AQL calculations in Holistics and Anfra. [#375](https://github.com/lelouvincx/agent-skills/pull/375)
 - Register agentic-analytics-guidebook, the Holistics guidebook on agentic analytics, with its private Amp-hosted project. [#373](https://github.com/lelouvincx/agent-skills/pull/373)
