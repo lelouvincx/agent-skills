@@ -529,3 +529,15 @@ projects:
       - wwi data
       - wide world importers
     description: Wide World Importers data platform repository.
+
+  mac-performance:
+    github: lelouvincx/mac-performance
+    owner: lelouvincx
+    dir: mac-performance
+    aliases:
+      - mac performance
+      - mac pulse
+      - mac-pulse
+    description: >-
+      Mac disk, CPU, memory and app activity sampler that uploads to MotherDuck
+      and feeds an Anfra dashboard.
