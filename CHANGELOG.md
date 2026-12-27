@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Clarify when to use model measures, dataset metrics and ad-hoc AQL calculations in Holistics and Anfra. [#375](https://github.com/lelouvincx/agent-skills/pull/375)
 - Register agentic-analytics-guidebook, the Holistics guidebook on agentic analytics, with its private Amp-hosted project. [#373](https://github.com/lelouvincx/agent-skills/pull/373)
 - Open the pull request without asking when Chinh asks to ship a personal repository, as marked in the project registry, and allow the bot to publish to wwi-data-platform. [#372](https://github.com/lelouvincx/agent-skills/pull/372)
 - Document running anfra serve behind an Amp portal in orbs: a loopback anfra service plus a Host-rewriting proxy, the extensionless Data App path, and the anfra-datasets check for empty KPIs. [#371](https://github.com/lelouvincx/agent-skills/pull/371)

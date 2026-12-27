@@ -4,6 +4,14 @@
 - Before reading, creating, or editing `.aml` files, load `develop-amql` and `search-docs`.
 - Treat Holistics query results as capped at 1,000 rows. Do not assume a 1,000-row result is complete unless the query guarantees at most 1,000 rows.
 
+## AMQL modeling
+
+- Prefer mapping tables or views directly in AML and defining analytical calculations in AQL. Use SQL query models or SQL field definitions when AQL cannot express the logic cleanly.
+- Use calculated dimensions for reusable attributes that people group or filter by.
+- Define single-model aggregations as model measures.
+- Define cross-model aggregations and calculations that build on other metrics as dataset metrics.
+- Keep ad-hoc calculations in the chart’s AQL query.
+
 ## User attributes
 
 - Use the Holistics API when reading or modifying user attributes.
