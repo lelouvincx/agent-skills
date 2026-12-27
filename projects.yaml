@@ -23,7 +23,7 @@ environments:
       agent-skills: repo
     detect:
       env:
-        AMP_ORB: "true"
+        AMP_ORB: "1"
       workspace_root_exists: /home/user/workspace
   vps:
     # Default only. VPS workspace paths may vary; use
