@@ -23,6 +23,9 @@ Usage:
   agent-bot-pr jobs --run NUMBER
   agent-bot-pr repo
 
+commit refuses a commit that changes an Anfra project (a directory containing
+.anfra/) unless `anfra validate` passes on the staged content.
+
 merge squash-merges only when every check run on the PR head has passed, and
 pins the merge to that head commit.
 
@@ -206,6 +209,33 @@ bot_https_git() {
 		"$@"
 }
 
+# Validate the staged content of each Anfra project the commit changes. The working
+# tree can differ from it. Runs only the user's installed anfra, with no inherited
+# environment and a throwaway ANFRA_HOME, because anfra caches by project path.
+# The body is a subshell, so its variables and EXIT trap stay local.
+validate_anfra_projects() (
+	anfra="${ANFRA_BIN:-$HOME/.anfra/bin/anfra}" previous=none tmp=""
+	while IFS= read -r -d '' path; do
+		[[ "/$path" == */.anfra/* ]] || continue
+		# Empty for a project at the repository root, otherwise /DIR.
+		project="/$path"
+		project="${project%%/.anfra/*}"
+		[[ "$project" != "$previous" ]] || continue
+		previous="$project"
+		if git --literal-pathspecs -C "$ROOT" diff --cached --quiet -- "./${project#/}"; then continue; fi
+		[[ -x "$anfra" ]] || fail "this commit changes an Anfra project, but anfra is not installed at $anfra"
+		if [[ -z "$tmp" ]]; then
+			tmp=$(mktemp -d) || fail 'could not create a directory for anfra validate'
+			trap 'rm -rf "$tmp"' EXIT
+			git -C "$ROOT" checkout-index --all --ignore-skip-worktree-bits --prefix="$tmp/repo/" || fail 'could not export staged files for anfra validate'
+		fi
+		# The update check runs in the background and would outlive the cleanup.
+		(cd "$tmp/repo$project" && env -i HOME="$HOME" PATH="$PATH" TMPDIR="$tmp" \
+			ANFRA_HOME="$tmp/anfra-home" ANFRA_NO_UPDATE_NOTIFIER=1 \
+			"$anfra" validate --non-interactive) </dev/null >&2 || fail "anfra validate failed for staged project: ${project:-/}"
+	done < <(git -C "$ROOT" ls-files -z)
+)
+
 https_commit_files() {
 	local message="$1" staged="$2" path
 	shift 2
@@ -215,6 +245,7 @@ https_commit_files() {
 		agent_path_is_allowed "$path" "$@" || fail "Refusing to commit unapproved staged file: $path"
 	done < <(git diff --cached --name-only -z)
 	if ! git diff --cached --quiet; then
+		validate_anfra_projects || exit 1
 		if use_https_transport; then
 			bot_https_git commit -m "$message"
 		else

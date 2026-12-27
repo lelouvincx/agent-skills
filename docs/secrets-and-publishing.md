@@ -52,6 +52,8 @@ agent-bot-pr checks
 agent-bot-pr merge --pr 233
 ```
 
+`commit` checks Anfra projects. When a commit changes files in a directory that contains `.anfra/`, or in any directory below it, `anfra validate` must pass on the staged content. Otherwise nothing is committed. This needs `anfra` at `~/.anfra/bin/anfra`; set `ANFRA_BIN` if it is installed elsewhere. Other commits do not need `anfra`.
+
 How it authenticates:
 
 - commits and pushes use the hardened bot SSH identity

@@ -281,5 +281,51 @@ git remote set-url origin https://github.com/lelouvincx-bot/project.git
 expect_success publisher_contract
 git remote set-url origin https://github.com/fixture/project.git
 expect_failure publisher_contract
+
+# Anfra projects: the staged content decides, and only commits that change one need anfra.
+cat >"$TMP_DIR/bin/anfra" <<'SH'
+#!/usr/bin/env bash
+[[ "$*" == 'validate --non-interactive' && -d .anfra && -z "${GH_BIN+x}" ]] || exit 2
+! grep -rq BROKEN --include='*.aml' .
+SH
+chmod +x "$TMP_DIR/bin/anfra"
+export ANFRA_BIN="$TMP_DIR/bin/anfra"
+expect_blocked() {
+    local head
+    head=$(git rev-parse HEAD)
+    expect_failure "$@"
+    cp "$TMP_DIR/output" "$TMP_DIR/blocked-output"
+    expect_success grep -q "$blocked_message" "$TMP_DIR/blocked-output"
+    expect_success test "$(git rev-parse HEAD)" = "$head"
+}
+mkdir -p bi/.anfra bi/models
+printf 'query: {}\n' >bi/.anfra/config.yml
+printf 'ok\n' >bi/models/a.aml
+blocked_message='anfra is not installed'
+expect_blocked env ANFRA_BIN="$TMP_DIR/missing" "$BOT_PR" commit -m 'test: no anfra' -- bi/.anfra/config.yml bi/models/a.aml
+expect_success "$BOT_PR" commit -m 'test: valid project' -- bi/.anfra/config.yml bi/models/a.aml
+blocked_message='anfra validate failed for staged project: /bi'
+printf 'BROKEN\n' >bi/models/a.aml
+git add bi/models/a.aml
+printf 'ok\n' >bi/models/a.aml
+expect_blocked "$BOT_PR" commit --staged -m 'test: staged is broken' -- bi/models/a.aml
+printf 'ok again\n' >bi/models/a.aml
+git add bi/models/a.aml
+printf 'BROKEN\n' >bi/models/a.aml
+expect_success "$BOT_PR" commit --staged -m 'test: only working tree is broken' -- bi/models/a.aml
+printf 'outside\n' >>approved.txt
+expect_success env ANFRA_BIN="$TMP_DIR/missing" "$BOT_PR" commit -m 'test: outside the project' -- approved.txt
+# A move out of the project changes it, and the root project contains the nested one.
+git checkout -q -- bi
+git mv bi/models/a.aml moved.aml
+blocked_message='anfra is not installed'
+expect_blocked env ANFRA_BIN="$TMP_DIR/missing" "$BOT_PR" commit --staged -m 'test: move out' -- moved.aml
+git reset -q --hard
+mkdir .anfra
+printf 'query: {}\n' >.anfra/config.yml
+printf 'BROKEN\n' >root.aml
+blocked_message='anfra validate failed for staged project: /$'
+expect_blocked "$BOT_PR" commit -m 'test: broken root' -- .anfra/config.yml root.aml
+
 printf 'Bot PR contracts: %s passed, %s failed\n' "$passed" "$failed"
 [[ "$failed" == 0 ]]

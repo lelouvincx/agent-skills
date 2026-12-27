@@ -72,6 +72,7 @@ class AgentSecretPolicyValidationTests(unittest.TestCase):
                 "lelouvincx/lelouvincx.github.io",
                 "lelouvincx/lms-leitner-material",
                 "lelouvincx/lookup-vocab",
+                "lelouvincx/mac-performance",
                 "lelouvincx/nvim",
                 "lelouvincx/personal-finance",
                 "lelouvincx/second-brain-logseq",
