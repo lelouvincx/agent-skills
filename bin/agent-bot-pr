@@ -57,7 +57,7 @@ agent_skills_root() {
 		"${AGENT_SKILLS_ROOT:-}" \
 		"$ROOT" \
 		"$(project-resolve agent-skills --path 2>/dev/null || true)" \
-		"$HOME/Developer/agent-skills"; do
+		"$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."; do
 		[[ -n "$candidate" ]] || continue
 		if [[ -f "$candidate/amp/agent-secrets/lib-agent.sh" ]]; then
 			cd "$candidate" && pwd

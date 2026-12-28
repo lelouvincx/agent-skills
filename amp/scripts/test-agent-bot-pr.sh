@@ -208,6 +208,14 @@ expect_failure "$BOT_PR" push feature/test:master
 expect_failure "$BOT_PR" pr --pr ../user
 expect_failure "$BOT_PR" jobs --run 1 --extra
 expect_failure "$BOT_PR" repo --anything
+# In another project's orb, project-resolve names the active repository, so the
+# helper must find its contract from its own checkout behind the ~/.local/bin link.
+mkdir -p "$TMP_DIR/source/bin" "$TMP_DIR/orb-bin" "$TMP_DIR/orb-home"
+cp "$BOT_PR" "$TMP_DIR/source/bin/agent-bot-pr"
+ln -s "$TMP_DIR/source/bin/agent-bot-pr" "$TMP_DIR/orb-bin/agent-bot-pr"
+printf '#!/usr/bin/env bash\necho "%s"\n' "$TMP_DIR/repo" >"$TMP_DIR/orb-bin/project-resolve"
+chmod +x "$TMP_DIR/orb-bin/project-resolve"
+expect_success env -u AGENT_SKILLS_ROOT HOME="$TMP_DIR/orb-home" PATH="$TMP_DIR/orb-bin:$PATH" agent-bot-pr repo
 expect_success "$BOT_PR" pr --pr 7
 expect_success "$BOT_PR" runs
 expect_success "$BOT_PR" jobs --run 1
