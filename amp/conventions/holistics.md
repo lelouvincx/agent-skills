@@ -25,6 +25,10 @@
 - Open Data Apps at `/apps/<folder>/<name>`, without `.html`. The `.html` path renders "No Data App at …".
 - A Data App page queries only the datasets in its `<meta name="anfra-datasets" content="…">`. When KPIs stay empty, check `anfra validate` and the log from `anfra status` for "Unknown dataset".
 
+## Anfra bug reports and feature requests
+
+- Report Anfra bugs and feature requests to the internal Anfra team by sending a message to the Slack channel [#product-anfra-feedback](https://holistics.slack.com/archives/C0CG5T19MDK) (channel ID `C0CG5T19MDK`).
+
 ## Code sync
 
 - `holistics sync-code` synchronizes the entire repository in both directions.
