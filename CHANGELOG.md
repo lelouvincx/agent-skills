@@ -360,6 +360,7 @@ and this project does not currently use versioned releases.
 
 ### Fixed
 
+- Let agent-bot-pr find agent-skills from its own checkout, so it works in other projects' orbs. [#379](https://github.com/lelouvincx/agent-skills/pull/379)
 - Detect Amp orbs in the project registry by AMP_ORB=1, the value orbs set, so project-resolve works there without AGENTS_REGISTRY_ENV. [#378](https://github.com/lelouvincx/agent-skills/pull/378)
 - Sync `modern-web-guidance` and `domain-modeling` from upstream archives so renamed companion files no longer break `./sync-skills.sh --remote` in Orbs. [#264](https://github.com/lelouvincx/agent-skills/pull/264)
 - Handle ChatGPT plans that disable one quota window so the subscription selector can use the remaining active window. [#198](https://github.com/lelouvincx/agent-skills/pull/198)
