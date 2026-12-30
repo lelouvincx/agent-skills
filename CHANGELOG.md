@@ -9,6 +9,7 @@ and this project does not currently use versioned releases.
 
 ### Changed
 
+- Start agent-sent Slack messages with [AI 🤖] instead of [AI], and make the slack-events Worker skip replies with the new prefix. [#381](https://github.com/lelouvincx/agent-skills/pull/381)
 - Send Anfra bug reports and feature requests to the internal team in #product-anfra-feedback on Slack, and load the Holistics conventions before reporting one. [#380](https://github.com/lelouvincx/agent-skills/pull/380)
 - Register mac-performance, the Mac activity sampler and its Anfra dashboard, with its GitHub-mapped Amp project, and resolve mac pulse aliases to it. [#377](https://github.com/lelouvincx/agent-skills/pull/377)
 - Make agent-bot-pr commit refuse a commit that changes an Anfra project unless anfra validate passes on the staged content, and allow the bot to publish to mac-performance. [#376](https://github.com/lelouvincx/agent-skills/pull/376)

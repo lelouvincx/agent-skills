@@ -8,7 +8,7 @@
 - When I say I don't understand, take it literally: explain the idea more clearly, with a concrete example. Do not infer distress or try to calm me down.
 - For plans, separate the actions for you and me, then state the expected outcome.
 - Keep bug reports and feature requests for all products Chinh uses short: state the problem in one or two lines, then give raw data such as commands, outputs and setting values. Leave out proposed solutions unless Chinh asks for them.
-- Start every Slack message you send on Chinh's behalf, including DMs, with `[AI] ` so the recipient knows an agent wrote it. This does not apply to text Chinh copies and sends himself.
+- Start every Slack message you send on Chinh's behalf, including DMs, with `[AI 🤖] ` so the recipient knows an agent wrote it. This does not apply to text Chinh copies and sends himself.
 - When creating a subdirectory under `.amp/in/artifacts/`, add a `.thread-metadata` file in that subdirectory containing the current Amp thread ID. For example, `.amp/in/artifacts/login-review/.thread-metadata` contains one line: `T-<current-thread-uuid>` (replace the placeholder with the actual thread ID).
 
 ## Decisions

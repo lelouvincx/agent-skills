@@ -7,9 +7,10 @@ file: "rfc-0016-durable-slack-thread-events.md"
 status: "Draft"
 summary: "Route replies and reactions in a watched Slack thread to the exact Amp thread that asked to watch it, without losing events while that thread's orb sleeps."
 created: "2026-11-02"
-updated: "2026-11-02"
+updated: "2026-12-30"
 amp_thread_id:
   T-01a19a30-053f-760a-9a0d-365f37f2e266: "created the Amp Slack app, chose Worker plus per-thread Amp webhooks, drafted this RFC"
+  T-01a2c571-9c8f-72f7-80ea-d046f9bb0e64: "changed the sent-message prefix to [AI 🤖]"
 dependency: []
 implementation: []
 inputs:
@@ -44,7 +45,7 @@ An agent can watch a Slack thread on Chinh's behalf. New replies and reactions i
 
 Slack sends events over HTTP to a Cloudflare Worker. The Worker verifies them, keeps only events for watched Slack threads, and forwards each one to an Amp webhook owned by the watching Amp thread. Amp stores the event, wakes the orb and runs the plugin handler, which appends a short pointer message to the thread.
 
-The same plugin lets the agent reply and react as Chinh. Every outgoing message starts with `[AI] `.
+The same plugin lets the agent reply and react as Chinh. Every outgoing message starts with `[AI 🤖] `.
 
 ## Context
 
@@ -74,7 +75,7 @@ Accepted decisions:
 - route each event to the exact Amp thread that called `slack_watch`, through a webhook that thread owns
 - turn Socket Mode off, because Slack sends HTTP events only when it is off
 - turn Slack's Delayed Events on, so Worker or Amp outages up to 24 hours do not lose events
-- send and react as Chinh with the existing browser-session tokens, and prefix every sent message with `[AI] `
+- send and react as Chinh with the existing browser-session tokens, and prefix every sent message with `[AI 🤖] `
 - keep receiving through the Amp Slack bot; the bot must be a member of each watched channel
 - store the Worker source in this repository under `workers/slack-events/`
 - append pointers only; the agent reads message content with `slack_messages`
@@ -100,7 +101,7 @@ The `amp-slack` user plugin adds 4 tools:
 
 | Tool | Input | Effect |
 | --- | --- | --- |
-| `slack_send` | `channel`, `text`, optional `thread_ts` | Shows a confirmation dialog, then calls `chat.postMessage` as Chinh with `[AI] ` prepended |
+| `slack_send` | `channel`, `text`, optional `thread_ts` | Shows a confirmation dialog, then calls `chat.postMessage` as Chinh with `[AI 🤖] ` prepended |
 | `slack_react` | `channel`, `ts`, `name` | Shows a confirmation dialog, then calls `reactions.add` as Chinh |
 | `slack_watch` | Slack thread URL, optional `days` (1 to 30); without `days` the watch has no expiry | Registers this thread's webhook and stores the watch in the Worker |
 | `slack_unwatch` | Slack thread URL | Deletes the watch from the Worker |
@@ -162,7 +163,7 @@ The Worker sends `Idempotency-Key: <event_id>` so Slack retries do not create du
 3. The Worker verifies the signature and looks up `watch:<channel>:<thread_ts>`. It ignores:
    - events for unwatched threads
    - messages without `thread_ts`, edits, deletions and bot messages
-   - messages from `SLACK_SELF_USER_ID` that start with `[AI] `, so the agent's own replies do not loop back
+   - messages from `SLACK_SELF_USER_ID` that start with `[AI 🤖] `, `[AI :robot_face:] ` or the older `[AI] `, so the agent's own replies do not loop back
 4. For a reaction, the Worker looks up the reacted message. It matches the thread root or a `msg:` entry recorded when a reply was forwarded.
 5. The Worker posts the envelope to the Amp webhook URL within 2.5 seconds:
    - Amp returns 2xx: the Worker returns 200 to Slack
@@ -193,7 +194,7 @@ Agent: slack_watch -> "Watching C0123 thread 1793590000.000100 until slack_unwat
 (orb sleeps)
 Minh replies in Slack
 Thread receives: "Slack: new reply in C0123 thread 1793590000.000100 from U0456 ..."
-Agent: slack_messages -> reads the reply -> slack_send (dialog) -> "[AI] Thanks Minh, ..."
+Agent: slack_messages -> reads the reply -> slack_send (dialog) -> "[AI 🤖] Thanks Minh, ..."
 ```
 
 ## Maintenance notes

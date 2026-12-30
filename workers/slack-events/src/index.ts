@@ -19,6 +19,8 @@ type Watch = { amp_thread: string; webhook_url: string; expires_at: number | nul
 
 const CHANNEL = /^[CG][A-Z0-9]{2,20}$/
 const TS = /^\d{10}\.\d{6}$/
+// Slack can deliver the emoji as its shortcode. Plain [AI] covers threads still running the older plugin.
+const AI_PREFIX = /^\[AI(?: 🤖| :robot_face:)?\] /
 const THREAD = /^T-[0-9a-f-]{36}$/
 const WEBHOOK_PREFIX = 'https://ampcode.com/api/plugin-triggers/'
 const MAX_SKEW_SECONDS = 300
@@ -93,7 +95,7 @@ async function handleEvent(payload: any, env: WorkerEnv, now: number): Promise<R
 		if (subtype !== undefined && subtype !== 'thread_broadcast') return text('ignored')
 		if (event.bot_id || typeof user !== 'string') return text('ignored')
 		if (!CHANNEL.test(channel ?? '') || !TS.test(ts ?? '') || !TS.test(threadTs ?? '') || ts === threadTs) return text('ignored')
-		if (user === env.SLACK_SELF_USER_ID && typeof event.text === 'string' && event.text.startsWith('[AI] ')) return text('ignored')
+		if (user === env.SLACK_SELF_USER_ID && typeof event.text === 'string' && AI_PREFIX.test(event.text)) return text('ignored')
 		const key = watchKey(channel, threadTs)
 		const watch = await readWatch(env, key)
 		if (!watch) return text('ignored')
