@@ -91,6 +91,8 @@ test('ignores roots, edits, bots, unwatched threads and the agent\'s own [AI] re
 	await slack(env, reply({ bot_id: 'B1' }))
 	await slack(env, reply({ thread_ts: '1793590999.000100' }))
 	await slack(env, reply({ user: SELF, text: '[AI] Thanks' }))
+	await slack(env, reply({ user: SELF, text: '[AI 🤖] Thanks' }))
+	await slack(env, reply({ user: SELF, text: '[AI :robot_face:] Thanks' }))
 	expect(calls).toHaveLength(0)
 	await slack(env, reply({ user: SELF, text: 'Chinh typed this himself' }))
 	expect(calls).toHaveLength(1)
